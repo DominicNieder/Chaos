@@ -1,3 +1,4 @@
+
 // Shared WebGL (three.js) infrastructure for the Hénon–Heiles slides.
 //
 // World coordinates: X = x, Y = y, Z = p_y.
@@ -6,7 +7,7 @@
 //   e2 = ( sin a cos e,  cos a cos e,  −sin e )   screen up
 //   e3 = ( sin a sin e,  cos a sin e,   cos e )   towards the viewer (e3 = e1 × e2)
 // screenX = x cos a − y sin a, screenY = r_y cos e − p_y sin e, depth = r_y sin e + p_y cos e.
-
+ 
 import * as THREE from "../../vendor/three/three.module.js";
 import { Line2 } from "../../vendor/three/lines/Line2.js";
 import { LineGeometry } from "../../vendor/three/lines/LineGeometry.js";
@@ -14,22 +15,30 @@ import { LineMaterial } from "../../vendor/three/lines/LineMaterial.js";
 import { drawCameraAxes } from "./axis-indicator.js";
 import { loadManifest as loadDataManifest, loadTrajectories } from "./hh-data.js";
 import { buildShellMesh, crossingsAt as interpolateCrossings } from "./hh-energy.js";
-
+ 
 export { THREE };
-
+ 
 export const DEBUG = new URLSearchParams(window.location.search).has("debug");
 const MAX_PIXEL_RATIO = 3;
-
+ 
+// Keys to hold while dragging to PAN a 3D view (instead of rotating). All listed keys
+// must be held. Options: "shiftKey", "ctrlKey", "altKey", e.g. ["ctrlKey", "altKey"].
+// Shift is the default: reveal.js uses Ctrl + click for its zoom (on Linux), and many
+// Linux desktops use Alt + drag to move windows.
+export const PAN_KEYS = ["shiftKey"];
+const PAN_KEY_NAMES = { shiftKey: "Shift", ctrlKey: "Ctrl", altKey: "Alt" };
+export const PAN_HINT = PAN_KEYS.map(key => PAN_KEY_NAMES[key]).join(" + ") + " + drag";
+ 
 // ---- Data loading (cached per page) ------------------------------------------------
 const cache = new Map();
-
+ 
 function cached(key, factory) {
   if (!cache.has(key)) cache.set(key, factory());
   return cache.get(key);
 }
-
+ 
 export const loadManifest = () => cached("manifest", loadDataManifest);
-
+ 
 function renderFile(trajectory) {
   const { samples, times, xIndex } = trajectory;
   const count = times.length;
@@ -66,7 +75,7 @@ function renderFile(trajectory) {
     },
   };
 }
-
+ 
 /** Adapt original manifest IDs to the renderer's visual groups. */
 export async function loadGroup(name) {
   const idsByGroup = {
@@ -85,12 +94,12 @@ export async function loadGroup(name) {
     file: renderFile(trajectory),
   }));
 }
-
+ 
 export function crossingsAt(x, file, output) {
   const trajectory = file.trajectory;
   return interpolateCrossings(x, trajectory.samples, trajectory.times, trajectory.xIndex, output);
 }
-
+ 
 /** Shell mesh geometry for energy E (shared, built once). */
 export function shellGeometry(E) {
   return cached(`shell:${E}`, () => {
@@ -103,7 +112,7 @@ export function shellGeometry(E) {
     return geometry;
   });
 }
-
+ 
 /** A subsample of shell vertices used to fit the view tightly for every camera pose. */
 export function fitPointsFromGeometry(geometry, maxPoints = 600) {
   const source = geometry.getAttribute("position").array;
@@ -113,7 +122,7 @@ export function fitPointsFromGeometry(geometry, maxPoints = 600) {
   for (let i = 0; i < n; i += step) points.push(source[3 * i], source[3 * i + 1], source[3 * i + 2]);
   return new Float32Array(points);
 }
-
+ 
 // ---- Camera ------------------------------------------------------------------------
 export function cameraBasis(azimuth, elevation) {
   const ca = Math.cos(azimuth);
@@ -126,15 +135,15 @@ export function cameraBasis(azimuth, elevation) {
     e3: new THREE.Vector3(sa * se, ca * se, ce),
   };
 }
-
+ 
 export function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
-
+ 
 export function smoothstep(t) {
   return t * t * (3 - 2 * t);
 }
-
+ 
 // ---- Materials ---------------------------------------------------------------------
 /**
  * Fat line material with depth cueing: brightness falls from 1 (nearest) to
@@ -165,7 +174,7 @@ export function createLineMaterial({ color, linewidth = 1.6, depthMin = 0.35, cl
   material.customProgramCacheKey = () => "hh-depth-cued-line";
   return material;
 }
-
+ 
 /** Round point sprites: filled discs, hollow rings, or discs with a white rim (marker). */
 export function createPointMaterial({ color, size = 4, style = "filled", brightness = 1, offset = 0 }) {
   return new THREE.ShaderMaterial({
@@ -218,7 +227,7 @@ export function createPointMaterial({ color, size = 4, style = "filled", brightn
     `,
   });
 }
-
+ 
 export function createShellMaterial({ color = "#3d4b5e", side = THREE.FrontSide, clippingPlanes = null } = {}) {
   return new THREE.MeshStandardMaterial({
     color,
@@ -228,7 +237,7 @@ export function createShellMaterial({ color = "#3d4b5e", side = THREE.FrontSide,
     clippingPlanes,
   });
 }
-
+ 
 /** Line2 drawn from a shared LineGeometry; drawCount = number of samples to show. */
 export function createTrajectoryLine(file, material) {
   const line = new Line2(file.lineGeometry(), material);
@@ -244,7 +253,7 @@ export function createTrajectoryLine(file, material) {
   };
   return line;
 }
-
+ 
 /** A Line2 for a small polyline that changes (cap outline, zero-velocity curve). */
 export function createPolyline(positions, material) {
   const geometry = new LineGeometry();
@@ -258,10 +267,10 @@ export function createPolyline(positions, material) {
   };
   return line;
 }
-
+ 
 // ---- reveal.js integration -----------------------------------------------------------
 let revealPromise = null;
-
+ 
 /** Resolves with the Reveal API once it is ready, or with null outside reveal.js. */
 export function whenReveal() {
   if (!revealPromise) {
@@ -281,12 +290,12 @@ export function whenReveal() {
   }
   return revealPromise;
 }
-
+ 
 export function revealScale() {
   const scale = window.Reveal?.getScale?.();
   return Number.isFinite(scale) && scale > 0 ? scale : 1;
 }
-
+ 
 /**
  * Call onEnter(event) / onLeave(event) when the slide containing `element`
  * becomes current / stops being current. Outside reveal.js, onEnter is called once.
@@ -306,11 +315,11 @@ export async function onSlide(element, { onEnter, onLeave }) {
   update({ currentSlide: reveal.getCurrentSlide(), previousSlide: null });
   reveal.on("slidechanged", update);
 }
-
+ 
 // Custom keys: one reveal.js binding per key, dispatched to the handler of the
 // current slide (several slides may use the same key).
 const keyHandlers = new Map();   // keyCode -> [{ slide, handler, description }]
-
+ 
 export async function registerSlideKey(element, { keyCode, key, description }, handler) {
   const reveal = await whenReveal();
   const slide = element.closest("section");
@@ -332,25 +341,28 @@ export async function registerSlideKey(element, { keyCode, key, description }, h
   }
   keyHandlers.get(keyCode).push({ slide, handler, description });
 }
-
+ 
 // Camera hand-over between slides (slide 2 end pose -> slide 3 start pose).
 export const handover = { pose: null };
-
+ 
 // ---- View ------------------------------------------------------------------------------
 /**
  * One WebGL view in a slide container.
- * options: { container, canvas, axisCanvas, camera: {azimuth, elevation, zoom},
+ * options: { container, canvas, axisCanvas, axisLabels (optional, e.g. { z: "V" }),
+ *            camera: {azimuth, elevation, zoom},
  *            fitPoints (Float32Array xyz), insets: () => ({top, right, bottom, left}),
  *            padding }
  */
-export function createView({ container, canvas, axisCanvas = null, camera, fitPoints, insets, padding = 1.06 }) {
+export function createView({
+  container, canvas, axisCanvas = null, axisLabels = undefined, camera, fitPoints, insets, padding = 1.06,
+}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
   renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
   scene.add(ortho);
-
+ 
   // Lights follow the camera, so the shell is lit the same way from every view.
   scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1d24, 1.1));
   const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -358,17 +370,17 @@ export function createView({ container, canvas, axisCanvas = null, camera, fitPo
   ortho.add(keyLight);
   ortho.add(keyLight.target);
   keyLight.target.position.set(0, 0, -1);
-
+ 
   const lineMaterials = new Set();
   const pointMaterials = new Set();
-  const listeners = { beforeRender: [] };
+  const listeners = { beforeRender: [], afterRender: [] };
   let active = false;
   let frameRequested = false;
   let size = { width: 0, height: 0 };
   let pixelRatio = 1;
   const depthRange = { near: 0, far: 1 };
   const DISTANCE = 10;
-
+ 
   function resize() {
     const width = container.clientWidth;
     const height = container.clientHeight;
@@ -388,7 +400,7 @@ export function createView({ container, canvas, axisCanvas = null, camera, fitPo
     }
     return true;
   }
-
+ 
   function updateCamera() {
     const { e1, e2, e3 } = cameraBasis(camera.azimuth, camera.elevation);
     // Tight fit: project the fit points onto the screen axes for this pose.
@@ -405,6 +417,8 @@ export function createView({ container, canvas, axisCanvas = null, camera, fitPo
       if (sd < minD) minD = sd; if (sd > maxD) maxD = sd;
     }
     const inset = insets ? insets() : { top: 0, right: 0, bottom: 0, left: 0 };
+    // The axis arrows sit at the bottom-left corner of the figure area.
+    if (axisCanvas) axisCanvas.style.left = `${Math.max(8, inset.left - 24)}px`;
     const availableWidth = Math.max(size.width - inset.left - inset.right, 10);
     const availableHeight = Math.max(size.height - inset.top - inset.bottom, 10);
     const scale = Math.min(
@@ -416,8 +430,9 @@ export function createView({ container, canvas, axisCanvas = null, camera, fitPo
     // Content centre is placed at the centre of the available area.
     const offsetX = (inset.left - inset.right) / 2 / scale;
     const offsetY = (inset.bottom - inset.top) / 2 / scale;
-    const cx = (minX + maxX) / 2 - offsetX;
-    const cy = (minY + maxY) / 2 - offsetY;
+    // Panning (Ctrl + drag) shifts the view by camera.panX / panY CSS px.
+    const cx = (minX + maxX) / 2 - offsetX - (camera.panX ?? 0) / scale;
+    const cy = (minY + maxY) / 2 - offsetY + (camera.panY ?? 0) / scale;
     const centre = new THREE.Vector3()
       .addScaledVector(e1, cx)
       .addScaledVector(e2, cy)
@@ -436,7 +451,7 @@ export function createView({ container, canvas, axisCanvas = null, camera, fitPo
     depthRange.far = DISTANCE + (centreDepth - minD);
     return { e1, e2, e3, scale };
   }
-
+ 
   function render() {
     frameRequested = false;
     if (!active || !resize()) return;
@@ -454,30 +469,39 @@ export function createView({ container, canvas, axisCanvas = null, camera, fitPo
     }
     for (const listener of listeners.beforeRender) listener(basis);
     renderer.render(scene, ortho);
+    if (listeners.afterRender.length) {
+      // project(x, y, z) → position in CSS px on the canvas (for HTML labels on 3D points).
+      const projected = new THREE.Vector3();
+      const project = (x, y, z) => {
+        projected.set(x, y, z).project(ortho);
+        return { x: (projected.x + 1) / 2 * size.width, y: (1 - projected.y) / 2 * size.height };
+      };
+      for (const listener of listeners.afterRender) listener({ project, width: size.width, height: size.height });
+    }
     if (axisCanvas) {
       const context = axisCanvas.getContext("2d");
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, axisCanvas.width, axisCanvas.height);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.translate(18, 0);
-      drawCameraAxes(context, axisCanvas.clientHeight, camera);
+      drawCameraAxes(context, axisCanvas.clientHeight, camera, axisLabels);
     }
     if (DEBUG) {
       const elapsed = performance.now() - start;
       console.debug(`[hh] ${canvas.id}: frame ${elapsed.toFixed(2)} ms`);
     }
   }
-
+ 
   function invalidate() {
     if (!active || frameRequested) return;
     frameRequested = true;
     requestAnimationFrame(render);
   }
-
+ 
   const resizeObserver = new ResizeObserver(invalidate);
   resizeObserver.observe(container);
   whenReveal().then(reveal => reveal?.on("resize", invalidate));
-
+ 
   return {
     renderer,
     scene,
@@ -488,6 +512,8 @@ export function createView({ container, canvas, axisCanvas = null, camera, fitPo
     trackLineMaterial(material) { lineMaterials.add(material); return material; },
     trackPointMaterial(material) { pointMaterials.add(material); return material; },
     onBeforeRender(listener) { listeners.beforeRender.push(listener); },
+    /** listener({ project, width, height }) runs after each frame, e.g. to place HTML labels. */
+    onAfterRender(listener) { listeners.afterRender.push(listener); },
     setActive(value) {
       active = value;
       if (active) invalidate();
@@ -497,29 +523,57 @@ export function createView({ container, canvas, axisCanvas = null, camera, fitPo
     basis: () => cameraBasis(camera.azimuth, camera.elevation),
   };
 }
-
+ 
 /** Drag-to-rotate with the same feel as the former Canvas2D code. */
+/**
+ * Mouse control for a 3D view:
+ *   drag                       rotate (same feel as the former Canvas2D code)
+ *   PAN_KEYS + drag (Shift)    pan: move the view sideways/up/down
+ *   double-click               undo the panning
+ */
 export function attachRotation(view, canvas, { minElevation = -0.3, maxElevation = 1.3, onStart } = {}) {
-  let drag = null;
+  let drag = null;                                     // { x, y, pan } while the button is held
   canvas.addEventListener("pointerdown", event => {
     if (event.button !== 0) return;
-    drag = { x: event.clientX, y: event.clientY };
+    drag = { x: event.clientX, y: event.clientY, pan: PAN_KEYS.every(key => event[key]) };
     canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = drag.pan ? "move" : "grabbing";
     onStart?.();
   });
   canvas.addEventListener("pointermove", event => {
     if (!drag) return;
-    view.camera.azimuth += (event.clientX - drag.x) * 0.008;
-    view.camera.elevation = clamp(view.camera.elevation + (event.clientY - drag.y) * 0.008, minElevation, maxElevation);
-    drag = { x: event.clientX, y: event.clientY };
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (drag.pan) {
+      // Screen pixels → slide pixels (reveal.js scales the whole slide).
+      const s = revealScale();
+      view.camera.panX = (view.camera.panX ?? 0) + dx / s;
+      view.camera.panY = (view.camera.panY ?? 0) + dy / s;
+    } else {
+      view.camera.azimuth += dx * 0.008;
+      view.camera.elevation = clamp(view.camera.elevation + dy * 0.008, minElevation, maxElevation);
+    }
+    drag.x = event.clientX;
+    drag.y = event.clientY;
     view.invalidate();
   });
-  const end = () => { drag = null; };
+  // reveal.js' zoom plugin zooms the slide on Ctrl + click (Alt + click on other
+  // systems). On the figure, keep such clicks away from it, so a pan with Ctrl in
+  // PAN_KEYS works too. Elsewhere on the slide the zoom still works.
+  canvas.addEventListener("mousedown", event => {
+    if (event.ctrlKey || event.altKey) event.stopPropagation();
+  });
+  const end = () => { drag = null; canvas.style.cursor = ""; };
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", end);
   canvas.addEventListener("lostpointercapture", end);
+  canvas.addEventListener("dblclick", () => {
+    view.camera.panX = 0;
+    view.camera.panY = 0;
+    view.invalidate();
+  });
 }
-
+ 
 /** Small tween helper driven by requestAnimationFrame. Returns a cancel function. */
 export function animate(duration, step, done) {
   const start = performance.now();
@@ -533,11 +587,25 @@ export function animate(duration, step, done) {
   frame = requestAnimationFrame(tick);
   return () => { if (frame) cancelAnimationFrame(frame); frame = 0; };
 }
-
-/** Bottom inset for the view fit, from the controls overlay height (CSS px). */
-export function insetsFor(container, { top = 16, side = 24 } = {}) {
+ 
+/**
+ * The free area for the figure (CSS px from each edge of the slide):
+ * - top:    below the legend (top right), if there is one,
+ * - bottom: above the controls bar,
+ * - left:   to the right of a text box (::: {.hh-text-box} in slides.qmd), if the slide has one.
+ * Measured anew for every frame, so changing the text or the box width just works.
+ */
+export function insetsFor(container, { top = 16, side = 24, gap = 32 } = {}) {
+  const slide = container.closest("section");
   return () => {
     const controls = container.querySelector(".hh-viz-controls");
-    return { top, right: side, left: side, bottom: (controls?.offsetHeight ?? 0) + 12 };
+    const textBox = slide?.querySelector(".hh-text-box, .hh-formula-panel");
+    const left = textBox && textBox.offsetWidth
+      ? textBox.offsetLeft + textBox.offsetWidth + gap
+      : side;
+    const legend = container.querySelector(".hh-viz-legend");
+    const below = legend && legend.offsetHeight ? legend.offsetTop + legend.offsetHeight + 8 : top;
+    return { top: Math.max(top, below), right: side, left, bottom: (controls?.offsetHeight ?? 0) + 12 };
   };
 }
+ 

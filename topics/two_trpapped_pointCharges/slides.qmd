@@ -5,7 +5,7 @@ date: last-modified
 format:
   revealjs:
     theme: night
-    footer: '<a href="index.html">Back to website</a>'
+    # footer: '<a href="index.html">Back to website</a>'
     # Slide format matched to the projector (16:9). For 16:10 use height: 1000.
     # Nothing else depends on these numbers.
     width: 1600
@@ -13,7 +13,127 @@ format:
     margin: 0
 ---
 
+
+
+## Dynamical Systems
+
+
+$$\frac{d u}{dt} := \dot{u} = f(u) \text{ for } x \in \mathbb{R}^n$$
+
+
+$\Phi: I \times \mathbb{R}^n \rightarrow \mathbb{R}^n$ 
+
+$\Phi(t,u)$ are the trajectories in *phase space* $\mathbb{R}^n$
+
+a point $u$ in a *phase space* $\mathbb{R}^{n}$ of $n$ degrees of freedom.
+
+Hamiltonian systems: $u=(p_1, \dots, p_N, q_1, \dots, q_N)$
+
+---
+
+
 ## {.hh-viz-slide}
+
+<!-- ================================================================================
+     This slide: the Hénon–Heiles model (Hamiltonian + potential surface)
+     Part 1 (Markdown): the formula panel – normal Quarto text, so $$…$$ maths works.
+     Part 2 (HTML):     the canvas and controls that potential-viz.js draws into.
+     Part 3 (CSS):      styles used only by this slide.
+     ================================================================================ -->
+
+::: {.hh-text-box}
+**The Hénon–Heiles model**
+
+$$H(x,y,p_x,p_y) = \tfrac{1}{2m}\left(p_x^2 + p_y^2\right) + V(x, y)$$
+
+$$V(x,y) = \underbrace{\tfrac{m \omega^2}{2}\left(x^2 + y^2\right)}_{\text{harmonic}} + \lambda \underbrace{\left(x^2 y - \tfrac13 y^3\right)}_{\text{coupling}}$$
+
+Hénon–Heiles: $m, \omega, \lambda = 1$, escape energy $E_\text{esc} = \frac{1}{6\lambda^2} = \frac16$
+
+conservation of energy $H(x,y,p_x,p_y)=E$
+:::
+
+```{=html}
+<div class="hh-viz">
+  <canvas id="hh-potential-plot" class="hh-viz-canvas" role="img"
+          aria-label="The Hénon–Heiles potential as a 3D surface"></canvas>
+  <canvas class="hh-axis-overlay" aria-hidden="true"></canvas>
+  <div class="hh-viz-legend" aria-label="Legend">
+    <span><i class="hh-legend-line" style="background: #c9d3e3"></i>V = const</span>
+    <span><i class="hh-legend-line" style="background: #e07a7a"></i>V = E<sub>esc</sub></span>
+    <span><i class="hh-legend-swatch" style="background: #e07a7a"></i>saddle points</span>
+    <span><i class="hh-legend-swatch" style="background: #3f86c6"></i>V ≤ E (reachable)</span>
+    <button type="button" class="hh-toggle-coupling" title="Key: C">Coupling off (C)</button>
+  </div>
+  <div class="hh-viz-controls">
+    <div class="hh-poincare-controls">
+      <label for="hh-potential-energy">Energy E</label>
+      <input id="hh-potential-energy" type="range" min="0" max="0.25" step="0.001" value="0.1342"
+             aria-label="Energy level">
+      <output id="hh-potential-energy-value" for="hh-potential-energy">E = 0.134</output>
+    </div>
+    <p id="hh-potential-status" class="hh-viz-status" role="status" aria-live="polite">Loading…</p>
+  </div>
+</div>
+<style>
+/* ---- Text box on the left of a visualisation slide --------------------------------
+   Use it in Markdown:   ::: {.hh-text-box}  … text, $maths$, lists …  :::
+   The figure moves automatically into the space to the right (insetsFor in hh-scene.js).
+   Width:   ::: {.hh-text-box style="width: 30%"}      (default 34 %)
+   Step by step: put parts in  ::: {.fragment}  … :::  (see ADDING_A_SLIDE.md, section 9). */
+.reveal .hh-viz-slide .hh-text-box,
+.reveal .hh-viz-slide .hh-formula-panel {
+  position: absolute;
+  top: 1.2em;
+  left: 1.2em;
+  z-index: 3;
+  width: 34%;
+  max-height: calc(100% - 9em);
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0.5em 0.9em;
+  border-radius: 0.5em;
+  background: rgba(10, 12, 16, 0.6);
+  font-size: 0.6em;
+  text-align: left;
+  pointer-events: none;      /* dragging over the box still rotates the view */
+}
+/* On slides with a title, the box starts below the title. */
+.reveal .slides section.hh-viz-slide:has(> h2) .hh-text-box {
+  top: 4.2em;
+}
+.reveal .hh-viz-slide .hh-text-box p,
+.reveal .hh-viz-slide .hh-formula-panel p { margin: 0.35em 0; }
+.reveal .hh-viz-slide .hh-text-box ul { margin: 0.3em 0 0.3em 1.1em; }
+.reveal .hh-viz-slide .hh-text-box .fragment { pointer-events: none; }
+/* Short coloured line in the legend (for contour lines). */
+.reveal .hh-legend-line {
+  display: inline-block;
+  width: 1.4em;
+  height: 0.16em;
+  border-radius: 0.08em;
+}
+</style>
+<script type="module" src="potential-viz.js"></script>
+```
+
+## {.hh-viz-slide}
+
+::: {.hh-text-box}
+**Trajectories in configuration space**
+
+Solutions of Hamilton's equations 
+$$\begin{pmatrix}\dot p_x \\ \dot p_y \\ \dot x \\ \dot y \end{pmatrix}= \begin{pmatrix} -\partial H / \partial x \\ - \partial H / \partial y \\ \partial H / \partial p_x \\ \partial H / \partial p_y\end{pmatrix}$$
+
+
+solution $\Phi(t, x, y, p_x, p_y) \in \mathbb{R}^4$ projected on $(x, y)$
+
+Each orbit stays inside the region $V(x, y) \le E$.
+
+Chaotic orbit fills surface.
+
+Regular orbit stays confined.
+:::
 
 ```{=html}
 <div class="hh-viz">
@@ -157,6 +277,16 @@ format:
 
 ## {.hh-viz-slide}
 
+::: {.hh-text-box}
+**The energy shell**
+
+$H(x, y, p_x, p_y) = E$: the motion is confined to a
+3-dimensional shell $\mathcal{M}_E \subset \mathbb{R}^4$.
+
+Shown: $(x, y, p_y)$; the fourth coordinate follows from
+$p_x = \pm\sqrt{2m(E - V) - p_y^2}$.
+:::
+
 ```{=html}
 <div class="hh-viz">
   <canvas id="hh-3d-plot" class="hh-viz-canvas" role="img"
@@ -181,6 +311,14 @@ format:
 ```
 
 ## Moving section plane {.hh-viz-slide}
+
+::: {.hh-text-box}
+**Cutting the shell**
+
+The plane $x = c$ cuts $\mathcal{M}_E$ in a 2-dimensional section.
+
+Filled: crossings with $p_x > 0$ (uniqueness of section).
+:::
 
 ```{=html}
 <div class="hh-viz">
@@ -209,10 +347,27 @@ format:
 
 ## Poincaré map at x = 0 {.hh-viz-slide}
 
+::: {.hh-text-box}
+**Surface of section**
+
+$\Sigma = \{x = 0,\ p_x > 0\} \cap \mathcal{M}_E$, coordinates $v=(y, p_y)$.
+
+Displays the topology of of the phase-space.
+
+Boundary: $\tfrac{1}{2m} p_y^2 + V(0, y) = E$.
+
+Regular orbits: curves confined to surface of torus. 
+
+Chaotic orbits: densly filled volume.
+:::
+
 ```{=html}
 <div class="hh-viz">
   <canvas id="hh-fixed-section-plot" class="hh-viz-canvas" role="img"
           aria-label="Poincaré map at x equals zero, plotted in y and py coordinates"></canvas>
+  <div class="hh-viz-legend" aria-label="Legend">
+    <span><i class="hh-legend-line" style="background: #e8ebf0"></i>Section boundary (pₓ = 0)</span>
+  </div>
   <div class="hh-viz-controls">
     <p id="hh-fixed-section-status" class="hh-viz-status" role="status" aria-live="polite">
       Drag to pan; scroll over the map to zoom.
@@ -222,21 +377,91 @@ format:
 <script type="module" src="poincare-viz.js"></script>
 ```
 
+## Return map {.hh-viz-slide}
+
+::: {.hh-text-box}
+**The return map**
+
+$T: \Sigma \to \Sigma$, $v \mapsto T(v)$ = next crossing with $\Sigma$.
+
+$T(v):= \Phi(T_{\text{return}}, 0, y, p_x, p_y)$
+
+**Search for Periodic Orbit**
+
+A periodic orbit: $\Phi(T,u)=u$
+
+reduced to finding: 
+
+$$ \begin{align}&T^j(v) = v \
+\Leftrightarrow F_j(v)= &T^j(v) - v =0\end{align}$$
+
+Solve with Newtons method:
+
+$DF_j(v)$
+
+:::
+
+
+<!-- The Poincaré map again, tilted into 3D step by step (one click per step).
+     Which steps are shown: SETTINGS.steps in return-map-viz.js. -->
+
+```{=html}
+<div class="hh-viz">
+  <canvas id="hh-return-map-plot" class="hh-viz-canvas" role="img"
+          aria-label="Poincaré section in 3D with iterates of the return map"></canvas>
+  <canvas class="hh-axis-overlay" aria-hidden="true"></canvas>
+  <div class="hh-orbit-labels" aria-hidden="true"></div>
+  <!-- Clickable legend; the buttons are created by return-map-viz.js (block 4h). -->
+  <div class="hh-viz-legend hh-return-legend" aria-label="Legend: click to show or hide"></div>
+  <div class="hh-viz-controls">
+    <p id="hh-return-map-status" class="hh-viz-status" role="status" aria-live="polite">Loading…</p>
+  </div>
+</div>
+<style>
+/* Labels v, Tv, T²v … placed over their 3D points by return-map-viz.js. */
+.reveal .hh-orbit-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* Legend buttons: pressed = shown, not pressed = hidden (faded and struck through). */
+.reveal .hh-return-legend .hh-legend-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.reveal .hh-return-legend .hh-legend-toggle[aria-pressed="false"] {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+/* Text shown from a given step on:  ::: {.hh-step data-step=3}  (return-map-viz.js). */
+.reveal .hh-step { transition: opacity 0.4s; }
+.reveal .hh-step.hh-step-hidden { opacity: 0; }
+.reveal .hh-plane-label {
+  position: absolute;
+  transform: translate(0.3em, 0.1em);   /* just inside the plane's top-left corner */
+  font-family: "Times New Roman", serif;
+  font-size: 3.2em;
+  color: #e8ebf0;
+  line-height: 1;
+  text-shadow: 0 0 6px #000, 0 0 3px #000;
+}
+.reveal .hh-orbit-label {
+  position: absolute;
+  transform: translate(-50%, -135%);
+  font-size: 0.62em;
+  font-weight: bold;
+  white-space: nowrap;
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+}
+</style>
+<script type="module" src="return-map-viz.js"></script>
+```
+
 ---
 
-## Dynamical Systems
 
-
-$$\frac{d x}{dt} := \dot{x} = f(x) \text{ for } x \in \mathbb{R}^n$$
-
-
-$\Phi: T \times \mathbb{R}^n \rightarrow \mathbb{R}^n$ 
-
-$\Phi(t,x)$ are the trajectories in *phase space* $\mathbb{R}^n$
-
-$x$ in a *phase space* $\mathbb{R}^{n}$ of $n$ degrees of freedom
-
----
 
 ### Hamiltonian systems
 

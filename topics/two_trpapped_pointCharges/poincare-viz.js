@@ -298,7 +298,7 @@ async function initializeMovingSection() {
     }
     function updateStatus() {
       status.textContent =
-        "Filled dots: crossings with pₓ > 0, rings: pₓ ≤ 0. Drag to rotate; scroll or use the slider to move the plane. " +
+        "Filled dots: crossings with pₓ > 0. Drag to rotate; scroll or use the slider to move the plane. " +
         `D: ${hollowFaded ? "show" : "hide"} rings · T: ${hint ? "hide" : "show"} trajectories.`;
     }
     setHollowFaded(true);   // initial state is faded px <= 0 
@@ -397,6 +397,26 @@ const numberedColors = [
 ];
 const mapRoot = "../../data/henon-heiles/presentation/poincare-map/";
 
+// Section boundary: the curve ½p_y² + V(0, y) = E, where p_x = 0. Every map point
+// lies inside it. It is the outline of slide 3's cut face at x = 0.
+const SECTION_BOUNDARY = {
+  show: true,
+  color: "#e8ebf0",
+  lineWidth: 1.6,        // CSS px
+  samples: 256,          // points along each half of the curve
+};
+
+/** The section boundary at x = 0 as a closed list of { y, py } points. */
+function sectionBoundary(energy) {
+  const cap = buildCapGeometry(0, energy, SECTION_BOUNDARY.samples);
+  if (!cap.interval) return null;
+  const points = [];
+  for (let i = 0; i < cap.outline.length; i += 3) {
+    points.push({ y: cap.outline[i + 1], py: cap.outline[i + 2] });   // outline is (x, y, p_y)
+  }
+  return points;
+}
+
 function readSectionMap(data, filename) {
   if (!Array.isArray(data.y) || !Array.isArray(data.py) ||
       data.y.length !== data.py.length || !data.y.length) {
@@ -455,14 +475,20 @@ async function initializeFixedSection() {
   const fixedStatus = document.querySelector("#hh-fixed-section-status");
   if (!fixedCanvas || !fixedStatus) return;
   try {
-    const maps = await loadSectionMaps();
+    const [maps, manifest] = await Promise.all([
+      loadSectionMaps(),
+      loadManifest().catch(() => null),      // only needed for E (the boundary)
+    ]);
     if (!maps.length) {
       fixedStatus.textContent =
         "Map data is not present yet. Add numbered JSON files (1.json–8.json) with t, y, and py arrays under data/henon-heiles/presentation/poincare-map/map/.";
       return;
     }
-    const bounds = getBounds(maps.flatMap(map => map.points));
+    const boundary = SECTION_BOUNDARY.show && manifest ? sectionBoundary(manifest.energy) : null;
+    // Fit the view to the boundary too, so the whole accessible region is visible.
+    const bounds = getBounds([...maps.flatMap(map => map.points), ...(boundary ?? [])]);
     const view = { zoom: 1, panX: 0, panY: 0 };
+    const insets = insetsFor(fixedCanvas.closest(".hh-viz"));
     let frame = 0;
 
     function draw() {
@@ -472,21 +498,48 @@ async function initializeFixedSection() {
       const { context, width, height } = prepared;
       const spanY = Math.max(bounds.y[1] - bounds.y[0], 1e-9);
       const spanPy = Math.max(bounds.py[1] - bounds.py[0], 1e-9);
-      const scale = Math.min((width - 72) / spanY, (height - 96) / spanPy) * view.zoom;
+      // Leave room for the bar at the bottom (same helper as the 3D slides).
+      const inset = insets();
+      const areaWidth = width - inset.left - inset.right - 48;
+      const areaHeight = height - inset.top - inset.bottom - 24;
+      const scale = Math.min(areaWidth / spanY, areaHeight / spanPy) * view.zoom;
       const centerY = (bounds.y[0] + bounds.y[1]) / 2;
       const centerPy = (bounds.py[0] + bounds.py[1]) / 2;
+      const middleX = inset.left + (width - inset.left - inset.right) / 2;
+      const middleY = inset.top + (height - inset.top - inset.bottom) / 2;
+      // (y, p_y) of the section → pixel position on the canvas.
+      const toScreen = point => ({
+        x: middleX + view.panX + (point.y - centerY) * scale,
+        y: middleY + view.panY - (point.py - centerPy) * scale,
+      });
+
+      if (boundary) {
+        context.beginPath();
+        boundary.forEach((point, index) => {
+          const { x, y } = toScreen(point);
+          if (index === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        });
+        context.closePath();
+        context.strokeStyle = SECTION_BOUNDARY.color;
+        context.lineWidth = SECTION_BOUNDARY.lineWidth;
+        context.stroke();
+      }
+
       for (const map of maps) {
         context.beginPath();
         for (const point of map.points) {
-          const x = width / 2 + view.panX + (point.y - centerY) * scale;
-          const y = height / 2 + view.panY - (point.py - centerPy) * scale;
+          const { x, y } = toScreen(point);
           context.moveTo(x + 1.8, y);
           context.arc(x, y, 1.8, 0, Math.PI * 2);
         }
         context.fillStyle = map.color;
         context.fill();
       }
+      context.save();
+      context.translate(Math.max(0, inset.left - 24), 0);     // axis arrows at the figure's corner
       drawSectionMapAxes(context, height - 40);
+      context.restore();
     }
     const render = () => { if (!frame) frame = requestAnimationFrame(draw); };
 
@@ -497,7 +550,7 @@ async function initializeFixedSection() {
       const pointerX = (event.clientX - rect.left) / s - fixedCanvas.clientWidth / 2;
       const pointerY = (event.clientY - rect.top) / s - fixedCanvas.clientHeight / 2;
       const previousZoom = view.zoom;
-      view.zoom = clamp(view.zoom * Math.exp(-event.deltaY * 0.001), 0.5, 24);
+      view.zoom = clamp(view.zoom * Math.exp(-event.deltaY * 0.001), 0.5, 80);
       const zoomRatio = view.zoom / previousZoom;
       view.panX = pointerX - (pointerX - view.panX) * zoomRatio;
       view.panY = pointerY - (pointerY - view.panY) * zoomRatio;
@@ -529,7 +582,7 @@ async function initializeFixedSection() {
     new ResizeObserver(render).observe(fixedCanvas);
     whenReveal().then(reveal => reveal?.on("resize", render));
     render();
-    fixedStatus.textContent = "Drag to pan; scroll over the map to zoom.";
+    fixedStatus.textContent = "";
   } catch (error) {
     fixedStatus.textContent = error.message;
   }

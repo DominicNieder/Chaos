@@ -11,6 +11,8 @@ project:
     - "figures/**"
     - "topics/self-organized-criticallity/demo_size_prob_country_region_drilldown.html"
     - "topics/two_trpapped_pointCharges/model.html"
+    - "topics/two_trpapped_pointCharges/potential-viz.js"
+    - "topics/two_trpapped_pointCharges/return-map-viz.js"
     - "topics/two_trpapped_pointCharges/trajectory-viz.js"
     - "topics/two_trpapped_pointCharges/axis-indicator.js"
     - "topics/two_trpapped_pointCharges/poincare-viz.js"
@@ -24,7 +26,6 @@ project:
     - "data/henon-heiles/presentation/1trajectory/chaotic_long.json"
     - "data/henon-heiles/presentation/1trajectory/regular_long.json"
     - "data/henon-heiles/presentation/poincare-map/**"
-
 website:
   title: "Chaos"
   # page-footer:

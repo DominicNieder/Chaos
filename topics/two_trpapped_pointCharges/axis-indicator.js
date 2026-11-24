@@ -43,15 +43,18 @@ function drawAxisArrows(context, height, axes) {
   }
 }
 
-export function drawCameraAxes(context, height, camera) {
+// `labels` is optional: without it the axes are called x, y, pᵧ (slides 1–3).
+// The potential slide passes { z: "V" } because its third axis is the potential.
+export function drawCameraAxes(context, height, camera, labels = {}) {
+  const { x = "x", y = "y", z = "pᵧ" } = labels;
   const cosAzimuth = Math.cos(camera.azimuth);
   const sinAzimuth = Math.sin(camera.azimuth);
   const cosElevation = Math.cos(camera.elevation);
   const sinElevation = Math.sin(camera.elevation);
   drawAxisArrows(context, height, [
-    { direction: { x: cosAzimuth, y: sinAzimuth * cosElevation }, label: "x", color: AXIS_COLORS.x },
-    { direction: { x: -sinAzimuth, y: cosAzimuth * cosElevation }, label: "y", color: AXIS_COLORS.y },
-    { direction: { x: 0, y: -sinElevation }, label: "pᵧ", color: AXIS_COLORS.py },
+    { direction: { x: cosAzimuth, y: sinAzimuth * cosElevation }, label: x, color: AXIS_COLORS.x },
+    { direction: { x: -sinAzimuth, y: cosAzimuth * cosElevation }, label: y, color: AXIS_COLORS.y },
+    { direction: { x: 0, y: -sinElevation }, label: z, color: AXIS_COLORS.py },
   ]);
 }
 
