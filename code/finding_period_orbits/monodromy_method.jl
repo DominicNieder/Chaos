@@ -246,6 +246,12 @@ function save_section_trajectory_data(result, path; format=:json)
     return _write_trajectory_data(path, "sectionTrajectoryData", data, format)
 end
 
+function save_section_boundary_data(result, path; format=:json)
+    data = (; y=result.sec_y, py=result.sec_py)
+    return _write_trajectory_data(path, "sectionBoundaryData", data, format)
+end
+
+
 save_trajectory_js(result, path) =
     save_trajectory_data(result, path; format=:js)
 

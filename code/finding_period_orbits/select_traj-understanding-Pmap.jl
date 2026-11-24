@@ -15,7 +15,7 @@ const SAVE_DATA_DIR_SEC   = joinpath(@__DIR__, "../../data/henon-heiles/presenta
 E= 0.1342
 p= (1.0,1.0,1.0)
 sec_bound = boundary(E,p)
-include("monodromy_method.jl")
+
 
 
 const SAVE_DATA_DIR_TRAJ   = joinpath(@__DIR__, "../../data/henon-heiles/presentation/1trajectory/")
@@ -131,14 +131,15 @@ set_style!(:dark)
 fsec = Figure(size=(700,700))
 axsec= Axis(fsec[1,1])
 scatter!(axsec,sec_bound, color=INK)
-scatter!(axsec, y1, py1, label="chaotic", color=pick_color(1))
-scatter!(axsec, y2, py2, label="regular", color=pick_color(2))
-scatter!(axsec, y3, py3, label="-", color=pick_color(3))
+# scatter!(axsec, y1, py1, label="chaotic", color=pick_color(1))
+# scatter!(axsec, y2, py2, label="regular", color=pick_color(2))
+# scatter!(axsec, y3, py3, label="-", color=pick_color(3))
 scatter!(axsec, y4, py4, label="-", color=pick_color(4))
-scatter!(axsec, y5, py5, label="-", color=pick_color(5))
-scatter!(axsec, y6, py6, label="-", color=pick_color(6))
-scatter!(axsec, y7, py7, label="-", color=pick_color(7))
-scatter!(axsec, y8, py8, label="-", color=pick_color(8))
+# scatter!(axsec, y5, py5, label="-", color=pick_color(5))
+# scatter!(axsec, y6, py6, label="-", color=pick_color(6))
+# scatter!(axsec, y7, py7, label="-", color=pick_color(7))
+# scatter!(axsec, y8, py8, label="-", color=pick_color(8))
+
 display(fsec)
 
 
@@ -246,6 +247,59 @@ save_section_trajectory_data(sol7, sec_path7; format=:json)
 save_section_trajectory_data(sol8, sec_path8; format=:json)
 
 
+# ==================================================
+#   obtain periodic orbits from 1, 2, 3
+# ==================================================
+
+prm = SectionParams(E, p, :both; 
+          tmax = 20_000.0, nfast = 1, ndense=1, 
+          cc_tol = CC_TOL, int_tol = INT_TOL, save_everystep = false, save_start = false)
+unstable = find_orbit(v1, 1, prm)
+phi_unstable = get_traj_and_map(lift(unstable.v, E, p), 6.935656182881762; dt=0.01)
+println(phi_Astable3_14.sec_t[13*3])
+
+
+Cstable = find_orbit(v2, 1, prm)
+phi_Cstable = get_traj_and_map(lift(Cstable.v, E, p), 6.06338115504387; dt=0.01)
+
+prm5 = SectionParams(E, p, :both; 
+          tmax = 20_000.0, nfast = 5, ndense=5, 
+          cc_tol = CC_TOL, int_tol = INT_TOL, save_everystep = false, save_start = false)
+
+Cstable5 = find_orbit(v5, 5, prm5)
+
+
+
+Astable = find_orbit(v4, 1, prm)
+phi_Astable = get_traj_and_map(lift(Astable.v, E, p), 7.77873744408298; dt=0.01)
+
+prm3 = SectionParams(E, p, :both; 
+          tmax = 20_000.0, nfast = 3, ndense=3, 
+          cc_tol = CC_TOL, int_tol = INT_TOL, save_everystep = false, save_start = false)
+Astable3 = find_orbit(v4, 3, prm3)
+phi_Astable3 = get_traj_and_map(lift(Astable.v, E, p), 23.336212332249236; dt=0.01)
+
+
+
+
+
+
+fsecP = Figure(size=(700,700))
+axsecP = Axis(fsecP[1,1])
+scatter!(axsecP,sec_bound, color=INK)
+scatter!(axsecP, y1, py1, label="chaotic", color=pick_color(1))
+scatter!(axsec, y2, py2, label="regular", color=pick_color(2))
+#scatter!(axsecP, y3, py3, label="-", color=pick_color(3))
+scatter!(axsec, y4, py4, label="-", color=pick_color(4))
+# scatter!(axsec, y5, py5, label="-", color=pick_color(5))
+# scatter!(axsecP, y6, py6, label="-", color=pick_color(6))
+# scatter!(axsec, y7, py7, label="-", color=pick_color(7))
+# scatter!(axsec, y8, py8, label="-", color=pick_color(8))
+scatter!(axsecP, Point2f(unstable.v), color= INK)
+scatter!(axsecP, Point2f(Cstable.v), color=pick_color(2))
+scatter!(axsecP, Point2f(Astable.v), color=pick_color(4))
+scatter!(axsecP, Point2f.(Astable3.v), color=pick_color(4))
+display(fsecP)
 
 
 # ==================================================

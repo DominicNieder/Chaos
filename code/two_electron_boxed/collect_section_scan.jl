@@ -27,7 +27,7 @@ const CC_TOL  = 1e-13
 const INT_TOL = 1e-14          # how precise the integrator should be for sattisfactory convergance
 const PMAP_ROOT_TOL = 1e-11    # poincare returnmap precission to find periodic orbit, i.e. the root
 const PMAP_PRIME_TOL = 1e-9    # tollerace for saying that two roots belong to the same orbit
-const DEL_BOX = 1e-8          # offset between the two boxes that breaks the symmetry of the charged point particles
+const DEL_BOX = 1e-15          # offset between the two boxes that breaks the symmetry of the charged point particles
 
 
 
@@ -44,8 +44,8 @@ n4 = number_of_slices
 
 tinit = 2000
 
-# E_scan1 = collect(range(-500, -1.0, length=n1))
-# E_scan2 = collect(range(-2, -0.3, length=n2))
+E_scan1 = collect(range(-500, -1.0, length=n1))
+E_scan2 = collect(range(-2, -0.3, length=n2))
 E_scan3 = collect(range(-0.3, 2, length=n3))
 E_scan4 = collect(range(2, 5_000, length=n4))
 
@@ -62,17 +62,17 @@ sec_scan = interactive_section_maps(E_scan, p; nx=nx, np=np, tint=tinit, seeds=:
                                     folder=scan_dir, drift_on=false)
 
 
-display(sec_scan.fig)
+# display(sec_scan.fig)
 
-scan_data = joinpath(scan_dir, "section_scan.jld2")
-jldsave(scan_data; energies=sec_scan.energies, energy_ranges, parameters=p,
-        seeds=sec_scan.seeds, sections=sec_scan.secs, drift=sec_scan.drift,
-        settings=(; nx, np, tint=tinit, seeds=:relative, c=0.999,
-                  plims=nothing, vis=:dark, markersize=3, drift_on=false))
-@info "Saved section-map scan data" scan_data
+# scan_data = joinpath(scan_dir, "section_scan.jld2")
+# jldsave(scan_data; energies=sec_scan.energies, energy_ranges, parameters=p,
+#         seeds=sec_scan.seeds, sections=sec_scan.secs, drift=sec_scan.drift,
+#         settings=(; nx, np, tint=tinit, seeds=:relative, c=0.999,
+#                   plims=nothing, vis=:dark, markersize=3, drift_on=false))
+# @info "Saved section-map scan data" scan_data
 
-scan_video = joinpath(scan_dir, "section_scan.mp4")
-record(sec_scan.fig, scan_video, eachindex(sec_scan.energies); framerate=10) do i
-    set_close_to!(sec_scan.slider, i)
-end
-@info "Saved section-map scan video" scan_video
+# scan_video = joinpath(scan_dir, "section_scan.mp4")
+# record(sec_scan.fig, scan_video, eachindex(sec_scan.energies); framerate=10) do i
+#     set_close_to!(sec_scan.slider, i)
+# end
+# @info "Saved section-map scan video" scan_video
