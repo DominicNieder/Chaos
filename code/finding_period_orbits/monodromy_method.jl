@@ -590,9 +590,6 @@ function get_obrits_ABC(;
 
     
     prm = SectionParams(Emin, p, :both; tmax, nfast, ndense, save_everystep = false, save_start = false)
-
-  
-
     df  = orbit_table()
     timing = DataFrame(E = Float64[], n = Int[], nseeds = Int[],
                        found = Int[], secs = Float64[])

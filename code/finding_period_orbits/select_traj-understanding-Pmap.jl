@@ -255,32 +255,31 @@ prm = SectionParams(E, p, :both;
           tmax = 20_000.0, nfast = 1, ndense=1, 
           cc_tol = CC_TOL, int_tol = INT_TOL, save_everystep = false, save_start = false)
 unstable = find_orbit(v1, 1, prm)
-phi_unstable = get_traj_and_map(lift(unstable.v, E, p), 6.935656182881762; dt=0.01)
-println(phi_Astable3_14.sec_t[13*3])
+phi_unstable = get_traj_and_map(lift(unstable.v, E, p), 7; dt=0.01)
 
 
 Cstable = find_orbit(v2, 1, prm)
-phi_Cstable = get_traj_and_map(lift(Cstable.v, E, p), 6.06338115504387; dt=0.01)
+phi_Cstable = get_traj_and_map(lift(Cstable.v, E, p), 6.1; dt=0.01)
 
 prm5 = SectionParams(E, p, :both; 
           tmax = 20_000.0, nfast = 5, ndense=5, 
           cc_tol = CC_TOL, int_tol = INT_TOL, save_everystep = false, save_start = false)
 
-Cstable5 = find_orbit(v5, 5, prm5)
-
-
+Cstable5 = solve_orbit([0.017,-0.09], 5, prm5)
+phi_Cstable5 = get_traj_and_map(lift(Cstable5.v, E, p), 33; dt=0.01)
+println(phi_Cstable5.sec_t[5])
 
 Astable = find_orbit(v4, 1, prm)
-phi_Astable = get_traj_and_map(lift(Astable.v, E, p), 7.77873744408298; dt=0.01)
+phi_Astable = get_traj_and_map(lift(Astable.v, E, p), 8; dt=0.01)
+
 
 prm3 = SectionParams(E, p, :both; 
           tmax = 20_000.0, nfast = 3, ndense=3, 
           cc_tol = CC_TOL, int_tol = INT_TOL, save_everystep = false, save_start = false)
-Astable3 = find_orbit(v4, 3, prm3)
-phi_Astable3 = get_traj_and_map(lift(Astable.v, E, p), 23.336212332249236; dt=0.01)
+Astable3 = find_orbit([-0.118,0.218], 3, prm3)
+phi_Astable3 = get_traj_and_map(lift(Astable3.v, E, p), 23; dt=0.01)
 
-
-
+println(phi_Astable3.sec_t[3])
 
 
 
@@ -288,23 +287,108 @@ fsecP = Figure(size=(700,700))
 axsecP = Axis(fsecP[1,1])
 scatter!(axsecP,sec_bound, color=INK)
 scatter!(axsecP, y1, py1, label="chaotic", color=pick_color(1))
-scatter!(axsec, y2, py2, label="regular", color=pick_color(2))
+scatter!(axsecP, y2, py2, label="regular", color=pick_color(2))
 #scatter!(axsecP, y3, py3, label="-", color=pick_color(3))
-scatter!(axsec, y4, py4, label="-", color=pick_color(4))
-# scatter!(axsec, y5, py5, label="-", color=pick_color(5))
-# scatter!(axsecP, y6, py6, label="-", color=pick_color(6))
-# scatter!(axsec, y7, py7, label="-", color=pick_color(7))
+scatter!(axsecP, y4, py4, label="-", color=pick_color(4))
+scatter!(axsecP, y5, py5, label="-", color=pick_color(5))
+scatter!(axsecP, y6, py6, label="-", color=pick_color(6))
+scatter!(axsecP, y7, py7, label="-", color=pick_color(7))
 # scatter!(axsec, y8, py8, label="-", color=pick_color(8))
 scatter!(axsecP, Point2f(unstable.v), color= INK)
-scatter!(axsecP, Point2f(Cstable.v), color=pick_color(2))
-scatter!(axsecP, Point2f(Astable.v), color=pick_color(4))
-scatter!(axsecP, Point2f.(Astable3.v), color=pick_color(4))
+scatter!(axsecP, phi_Astable.sec_y, phi_Astable.sec_py, color=INK)
+scatter!(axsecP, phi_Astable3.sec_y, phi_Astable3.sec_py, color=INK)
+scatter!(axsecP, phi_Cstable.sec_y, phi_Cstable.sec_py, color=INK)
+scatter!(axsecP, phi_Cstable5.sec_y, phi_Cstable5.sec_py, color=INK)
+scatter!(axsecP, phi_Astable3.sec_y, phi_Astable3.sec_py, color=INK)
 display(fsecP)
+
+
+# save Cstable5, Cstable, Astable, unstable
+save_data_periodic   = joinpath(@__DIR__, "../../data/henon-heiles/presentation/poincare-map/periodicABC/")
+# path directory and names
+unstable_path = joinpath(save_data_periodic, "unstable")
+Cstable_path = joinpath(save_data_periodic, "Cstable")
+Cstable5_path = joinpath(save_data_periodic, "Cstable5")
+Astable_path = joinpath(save_data_periodic, "Astable")
+Astable3_path = joinpath(save_data_periodic, "Astable3")
+
+save_section_trajectory_data(phi_unstable, unstable_path; format=:json)
+save_section_trajectory_data(phi_Cstable, Cstable_path; format=:json)
+save_section_trajectory_data(phi_Cstable5, Cstable5_path; format=:json)
+save_section_trajectory_data(phi_Astable, Astable_path; format=:json)
+save_section_trajectory_data(phi_Astable, Astable3_path; format=:json)
 
 
 # ==================================================
 #   surface of section: Scan through the energies 
 # ==================================================
+
+Emin, Emax = 0.001, 1/6
+Es  = range(Emin,Emax, 256)
+
+section_scan  = orbit_table()
+
+# initial guess
+Amin, Bmin, Cmin = [-0.01, 0.025], [-0.02, 0.0], [0.001, 0.0] 
+prmABC = SectionParams(Emin, p, :both; 
+          tmax = 20_000.0, nfast = 1, ndense=1, 
+          cc_tol = CC_TOL, int_tol = INT_TOL, save_everystep = false, save_start = false)
+
+
+# 
+section_scan  = orbit_table()
+
+solA = analyse_seed(Amin, 1, prmABC, str="A")
+solB = analyse_seed(Bmin, 1, prmABC, str="B")
+solC = analyse_seed(Cmin, 1, prmABC, str="C")
+
+solA === nothing || push!(section_scan, solA)
+solB === nothing || push!(section_scan, solB)
+solC === nothing || push!(section_scan, solC)
+
+# get initial seeds of A, B, C -> ffigure help to dispaly
+boundarymin = boundary(Emin,p)
+fsecmin = Figure(size=(700,700))
+axsecmin = Axis(fsecmin[1,1])
+scatter!(axsecmin,boundarymin, color=INK)
+scatter!(axsecmin, Point2f(section_scan.v[section_scan.str .== "A"][1]), color=pick_color(1))
+scatter!(axsecmin, Point2f(section_scan.v[section_scan.str .== "B"][1]), color=pick_color(2))
+scatter!(axsecmin, Point2f(section_scan.v[section_scan.str .== "C"][1]), color=pick_color(3))
+display(fsecmin)
+
+
+follow_ABC!(section_scan, Es)
+
+r(x) = round.(x; sigdigits = 8)               # smaller file; removes the 1e-14 noise
+
+sorted = sort(orb, :E)
+families = Dict(
+    string(key.str) => (
+        E  = r(g.E),
+        y  = r(first.(g.v)),
+        py = r(last.(g.v)),
+        T  = r(g.T),
+    )
+    for (key, g) in pairs(groupby(sorted, :str))
+)
+
+out = (
+    meta = (
+        description = "Periodic orbits on Σ = {x = 0, p_x > 0} versus energy",
+        columns = ["E", "y", "py", "T"],
+        Eescape = 1/6,
+    ),
+    families = families,
+)
+
+data_scan = joinpath(@__DIR__, "")
+("data/henon-heiles/presentation/poincare-scan")
+open("data/henon-heiles/presentation/poincare-scan/scan.json", "w") do io
+    JSON3.write(io, out)
+end
+
+
+# select orbits to get good understanding of phase-spcace
 
 
 # energy range range(E0, 1/8, 1000)
