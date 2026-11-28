@@ -1,7 +1,7 @@
 import Pkg
 Pkg.activate(joinpath(@__DIR__, ".."))
 using DynamicalSystems, OrdinaryDiffEq, LinearAlgebra, GLMakie, Random, JSON3, JLD2,
-      NonlinearSolve, ADTypes, DataFrames, Dates, ProgressMeter, Printf, ColorSchemes
+      NonlinearSolve, ADTypes, DataFrames, Dates, ProgressMeter, Printf, ColorSchemes, Base64
 include("../styles/makie_theme.jl")
 include("../models/henon_heiles.jl")
 using .HenonHeiles
@@ -623,6 +623,29 @@ function get_obrits_ABC(;
 end
 
 
+function save_section_scan_figs(orbs, dir, p; style=:dark, fig_size=set_fig_size(0.8))
+    set_style!(style)
+    colors = Dict("A" => pick_color(1), "B" => pick_color(2), "C" => pick_color(3))
+    mkpath(dir)
+
+    for e in sort(unique(orbs.E))
+        sub = orbs[orbs.E .== e, :]
+        f  = Figure(size=fig_size)
+        ax = Axis(f[1, 1], title="Surface of section, E = $(round(e, digits=6))",
+                  xlabel=L"x_2", ylabel=L"p_2")
+
+        scatter!(ax, boundary(e, p), color=INK, markersize=2)
+
+        for g in groupby(sub, :str)
+            s   = first(g.str)
+            pts = Point2f.(first.(g.v), last.(g.v))
+            scatter!(ax, pts; color=get(colors, s, :grey),
+                     markersize=haskey(colors, s) ? 5 : 2)
+        end
+
+        save(joinpath(dir, "$(round(e, digits=7)).svg"), f, backend=CairoMakie)
+    end
+end
 
 
 """
@@ -639,9 +662,11 @@ function follow_ABC!(orbs0, Es;
         orbit_label = o.str
         df          = orbit_table()
         misses      = 0
-        @showprogress dt=1 desc="orbit $orbit_label" for e in Es
+        e_prev      = orbs0.E[1]
+        @showprogress dt=1 desc="orbit $orbit_label" for e in Es[2:end]
             set_energy!(prm, e)
             sol = try
+                v0 = v0 .* sqrt(e / e_prev)
                 analyse_seed(v0, nfast, prm; str = orbit_label)
             catch err
                 verbose && @warn "step failed" orbit=orbit_label E=e exception=err
@@ -654,7 +679,7 @@ function follow_ABC!(orbs0, Es;
             end
             misses = 0
             push!(df, sol)
-            v0 = sol.v
+            v0 = sol.v; e_prev = e 
         end
         append!(orbs0, df)
     end
@@ -728,10 +753,10 @@ get_phase2(λs)                 =  abs(angle(λs[1]))
 # end
 # get_phase(M::Matrix) = get_phase(eigvals(M))
 
-function ABC_energy_trace(;nup=50000,ndown=5000)
+function ABC_energy_trace(;nup=1000,ndown=1000)
     p            = (1.0, 1.0, 1.0)
     E_fix        = 0.11  # this is the one I fixed
-    E_max        = 10.0
+    E_max        = 1/6 +0.001
     Es_up        = collect(range(E_fix, E_max, nup))[2:end]
     E_min        = 0.01
     Es_down      = sort(collect(range(E_min, E_fix, ndown))[1:end-1]; rev=true)
@@ -895,10 +920,10 @@ function graphs(res::DataFrame; save_as_svg = true, cmap = COLOR_SCHEME)
             namefLy = joinpath(FIG_DIR, "orbit_$(label)_lyapunov.svg")
             namefΘ  = joinpath(FIG_DIR, "orbit_$(label)_theta.svg")
             namefTr = joinpath(FIG_DIR, "orbit_$(label)_trace.svg")
-            save(namefλ, fλ)
-            save(namefLy, fLy)
-            save(namefΘ, fΘ)
-            save(namefTr, fTr)
+            save(namefλ,  fλ,  backend=CairoMakie)
+            save(namefLy, fLy, backend=CairoMakie)
+            save(namefΘ,  fΘ,  backend=CairoMakie)
+            save(namefTr, fTr, backend=CairoMakie)
         end
         (; fλ, axλ, fLy, axLy, fΘ, axΘ, fTr, axTr)
     end
@@ -1038,3 +1063,107 @@ end
 
 
 
+"Integrate from u0 until `ncross` upward crossings of x=0 (or tmax / escape)."
+function crossings(u0, ncross, tmax; p = (1.0,1.0,1.0),
+                   abstol = 1e-10, reltol = 1e-10, cc_tol = CC_TOL)
+    y, py = Float64[], Float64[]
+    affect!(integ) = (push!(y, integ.u[2]); push!(py, integ.u[4]);
+                      length(y) ≥ ncross && terminate!(integ))
+    cb   = ContinuousCallback((u, t, integ) -> u[1], affect!, nothing; abstol = cc_tol)
+    prob = ODEProblem(HenonHeiles.equations!, u0, (0.0, tmax), p)
+    solve(prob, Vern9(); abstol, reltol, callback = cb,
+          save_everystep = false, save_start = false, save_end = false)
+    return (; y, py)
+end
+
+"""
+    background_trajectories(orbits, Es; pairs, nseeds=5, ncross=1000, tfactor=3.0, p)
+
+For each energy in `Es`, place `nseeds` points evenly inside the segments between the
+section points of the periodic orbits named in `pairs` Returns DataFrame(E, pair, seed, y, py).
+"""
+function background_trajectories(orbits, Es; pairs = [("A","B"), ("A","C"), ("C","B")],
+                                 nseeds = 5, ncross = 1000, tfactor = 3.0,
+                                 p = (1.0,1.0,1.0))
+    bg = DataFrame(E = Float64[], pair = String[], seed = Vector{Float64}[],
+                   y = Vector{Float64}[], py = Vector{Float64}[])
+
+    @showprogress desc = "background" for E in Es
+        sub = orbits[orbits.E .== E, :]
+        nrow(sub) == 0 && continue
+        vof(s) = (i = findfirst(==(s), sub.str); i === nothing ? nothing : sub.v[i])
+        Tmean  = sum(sub.T) / nrow(sub)
+
+        jobs = Tuple{String, Vector{Float64}}[]
+        for (a, b) in pairs
+            va, vb = vof(a), vof(b)
+            (va === nothing || vb === nothing) && continue
+            for s in range(0, 1, nseeds + 2)[2:end-1]          # interior points only
+                v = va .+ s .* (vb .- va)
+                in_section(v, E, p) && push!(jobs, (a * b, v))
+            end
+        end
+
+        res = Vector{Any}(undef, length(jobs))
+        Threads.@threads for k in eachindex(jobs)
+            pair, v = jobs[k]
+            res[k] = (pair, v, crossings(lift(v, E, p), ncross, tfactor * ncross * Tmean; p))
+        end
+        for (pair, v, c) in res
+            push!(bg, (E, pair, v, c.y, c.py))
+        end
+    end
+    return bg
+end
+
+function save_background_json(bg, path; format = :json, sigdigits = 6)
+    r(x) = round.(x; sigdigits)
+    data = [(E = row.E, pair = row.pair, y = r(row.y), py = r(row.py)) for row in eachrow(bg)]
+    return _write_trajectory_data(path, "backgroundData", data, format)
+end
+
+const QMAX = 0xffff
+quant(x, lo, hi) = round(UInt16, clamp((x - lo) / (hi - lo), 0, 1) * QMAX)
+
+"""
+    save_background_chunks(bg, dir; format=:bin, box=nothing)
+
+One file per energy: header [ntraj::UInt32, (len::UInt32, pair::UInt32) × ntraj],
+then interleaved (y, py)::UInt16 points, little-endian. `index.json`/`index.js`
+holds the energies, file names, pair labels and the quantisation box.
+format = :bin (served over HTTP) or :js (base64, works over file://).
+"""
+function save_background_chunks(bg, dir; format = :bin, box = nothing)
+    mkpath(dir)
+    pairs = sort(unique(bg.pair))
+    box   = something(box, (extrema(reduce(vcat, bg.y))..., extrema(reduce(vcat, bg.py))...))
+    ylo, yhi, plo, phi = box
+    Es    = sort(unique(bg.E))
+    files = String[]
+
+    for (k, E) in enumerate(Es)
+        sub = bg[bg.E .== E, :]
+        io  = IOBuffer()
+        write(io, htol(UInt32(nrow(sub))))
+        for r in eachrow(sub)
+            write(io, htol(UInt32(length(r.y))), htol(UInt32(findfirst(==(r.pair), pairs) - 1)))
+        end
+        for r in eachrow(sub), i in eachindex(r.y)
+            write(io, htol(quant(r.y[i], ylo, yhi)), htol(quant(r.py[i], plo, phi)))
+        end
+        bytes = take!(io)
+        name  = @sprintf("%04d", k - 1)
+        if format === :bin
+            write(joinpath(dir, name * ".bin"), bytes);  push!(files, name * ".bin")
+        else
+            open(joinpath(dir, name * ".js"), "w") do f
+                print(f, "bgChunk(", k - 1, ",\"", base64encode(bytes), "\");")
+            end
+            push!(files, name * ".js")
+        end
+    end
+
+    index = (; E = Es, box = (; ylo, yhi, plo, phi), pairs, files, qmax = Int(QMAX), format = string(format))
+    return _write_trajectory_data(joinpath(dir, "index"), "bgIndex", index,
+                                  format === :bin ? :json : :js)
+end

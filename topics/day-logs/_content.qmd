@@ -1,4 +1,9 @@
 ::: {.callout-note collapse="false"}
+## 27 November, 2026
+
+{{< include ../26-11-27-log/_content.qmd >}}
+:::
+::: {.callout-note collapse="true"}
 ## 10 November, 2026
 
 {{< include ../26-11-10-log/_content.qmd >}}

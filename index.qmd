@@ -14,9 +14,9 @@ page-layout: full
 
 ---
 
-## Latest: 10 November, 2026
+## Latest: 27 November, 2026
 
-{{< include topics/26-11-10-log/_content.qmd >}}
+{{< include topics/26-11-27-log/_content.qmd >}}
 
 ## Current project: Hénon-Heiles 
 

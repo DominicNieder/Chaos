@@ -1,0 +1,35 @@
+### To do!
+
+- [ ] read on assumptions to thermodynamics
+
+#### working on presentation
+
+- [ ] create  7 days
+- [ ] prepare 2 days
+- [ ] present 9 days
+
+- [ ] content:
+  - [ ] give the symmetry group of potential + Time reversal
+  - [ ] work on henenon - heiles intro to analysis
+  - [ ] two trapped charges - model
+
+
+---
+
+### Presentation
+- Henonheiles Model (give symmetry groups)
+- conept of configuration space 
+- concept of phase space
+- concept of surface of section
+- construct of Return Map
+
+- following periodic orbits (section scan)
+- monodromy method (tori in 3D phase space around arg("A".lambda) = 1//4)
+- eigenvalue analysis (lambda - E, arg(lambda) - E per orbit)
+
+- model
+- section scan
+- configuration space trajectory of periodic orbits
+- monodromy analysis plots to periodic orbits
+
+### Lost Wonderers Thoughts:
