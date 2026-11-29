@@ -675,7 +675,8 @@ end
 
 Where E_bif is the Energy where the bifurcation takes place and T_bif that the orbit  has when bifurcation happens
 """
-function get_bifur_E_T(label, df, order)
+function get_bifur_E_T(label, df, order;idx = 1)
+
     # per orbit
     sub        = filter(o -> o.str == label, df)
     Ms, check  = ("M" ∈ names(sub) && "check" ∈ names(sub)) ? (sub.M, sub.check) : monodrome(sub)
@@ -687,7 +688,7 @@ function get_bifur_E_T(label, df, order)
     is_bifurc = θs .> 1/order   # obtain point of bifurcation 0->1 or 1->0
     bifurc_exists = any(is_bifurc)
     # obtain period of bifurcation orbit
-    v0, E_bif, T_bif = bifurc_exists ? (first(v0s[is_bifurc]), first(Es[is_bifurc]), order*first(Ts[is_bifurc])) : (fill(NaN, 2), NaN, NaN)
+    v0, E_bif, T_bif = bifurc_exists ? (getindex(v0s[is_bifurc],idx), getindex(Es[is_bifurc],idx), order*getindex(Ts[is_bifurc]),idx) : (fill(NaN, 2), NaN, NaN)
     isnan(E_bif) && println("="^72, "\nFor orbit $label, no bifurcation of order $order found!\n", "="^72)
     return (;v0, E_bif, T_bif)
 end
@@ -837,25 +838,25 @@ end
 
 
 
-# res = ABC_energy_trace(nup=5000, ndown=5000).all_ABC
-# orbits = append_monodrome(res)
+res = ABC_energy_trace(nup=5000, ndown=5000).all_ABC
+orbits = append_monodrome(res)
 # savename = "orbitsABC.jld2"
 
 # JLD2.save_object(joinpath(SAVE_DATA_DIR, savename), orbits)
-orbits = JLD2.load_object(joinpath(SAVE_DATA_DIR, savename))
+# orbits = JLD2.load_object(joinpath(SAVE_DATA_DIR, savename))
 
 # looking at the contour around orbit that bifurcates
 p=(1.0,1.0,1.0)  #  parameters
-order=4          #  bifurcation order
+order=5          #  bifurcation order
 
 
-orbA = get_bifur_E_T("A", orbits, order)
+orbA = get_bifur_E_T("C", orbits, order, idx = 1)
 
 isnan(orbA.E_bif) && error("no order-$order bifurcation found on branch $(labels[1])")
     # get ready to find the orbit that intersects 'order'-times with sirface of section
 prm = SectionParams(orbA.E_bif, p, :both; tmax=(order + 1) * orbA.T_bif,nfast=order, ndense=order+1, save_everystep = false, save_start = false)
 if true
-    set_style!(:print)
+    set_style!(:dark)
     y0, py0 = orbA.v0
     npoint  = 1000
     yzoom   = 0.0075

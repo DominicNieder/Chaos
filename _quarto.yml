@@ -26,8 +26,14 @@ project:
     - "data/henon-heiles/presentation/1trajectory/regular_short.json"
     - "data/henon-heiles/presentation/1trajectory/chaotic_long.json"
     - "data/henon-heiles/presentation/1trajectory/regular_long.json"
-    - "data/henon-heiles/presentation/poincare-map/**"
-    - "data/henon-heiles/presentation/poincare-scan/"
+    - "data/henon-heiles/presentation/poincare-map/detail/traj/**"
+    - "data/henon-heiles/presentation/poincare-map/periodicABC/Astable.json"
+    - "data/henon-heiles/presentation/poincare-map/periodicABC/Astable3.json"
+    - "data/henon-heiles/presentation/poincare-map/periodicABC/Cstable.json"
+    - "data/henon-heiles/presentation/poincare-map/periodicABC/Cstable5.json"
+    - "data/henon-heiles/presentation/poincare-map/periodicABC/unstable.json"
+
+    - "data/henon-heiles/presentation/poincare-scan/scan1/**"
 website:
   title: "Chaos"
   # page-footer:

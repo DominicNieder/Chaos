@@ -228,23 +228,6 @@ save_trajectory_data(phi6, traj_path6; format=:json)
 save_trajectory_data(phi7, traj_path7; format=:json)
 save_trajectory_data(phi8, traj_path8; format=:json)
 
-sec_path1 = joinpath(save_data_pmap_sec, "1")
-sec_path2 = joinpath(save_data_pmap_sec, "2")
-sec_path3 = joinpath(save_data_pmap_sec, "3")
-sec_path4 = joinpath(save_data_pmap_sec, "4")
-sec_path5 = joinpath(save_data_pmap_sec, "5")
-sec_path6 = joinpath(save_data_pmap_sec, "6")
-sec_path7 = joinpath(save_data_pmap_sec, "7")
-sec_path8 = joinpath(save_data_pmap_sec, "8")
-
-save_section_trajectory_data(sol1, sec_path1; format=:json)
-save_section_trajectory_data(sol2, sec_path2; format=:json)
-save_section_trajectory_data(sol3, sec_path3; format=:json)
-save_section_trajectory_data(sol4, sec_path4; format=:json)
-save_section_trajectory_data(sol5, sec_path5; format=:json)
-save_section_trajectory_data(sol6, sec_path6; format=:json)
-save_section_trajectory_data(sol7, sec_path7; format=:json)
-save_section_trajectory_data(sol8, sec_path8; format=:json)
 
 
 # ==================================================
@@ -279,7 +262,7 @@ prm3 = SectionParams(E, p, :both;
 Astable3 = find_orbit([-0.118,0.218], 3, prm3)
 phi_Astable3 = get_traj_and_map(lift(Astable3.v, E, p), 23; dt=0.01)
 
-println(phi_Astable3.sec_t[3])
+println(phi_Astable.sec_y, phi_Astable.sec_py)
 
 
 
@@ -299,7 +282,6 @@ scatter!(axsecP, phi_Astable.sec_y, phi_Astable.sec_py, color=INK)
 scatter!(axsecP, phi_Astable3.sec_y, phi_Astable3.sec_py, color=INK)
 scatter!(axsecP, phi_Cstable.sec_y, phi_Cstable.sec_py, color=INK)
 scatter!(axsecP, phi_Cstable5.sec_y, phi_Cstable5.sec_py, color=INK)
-scatter!(axsecP, phi_Astable3.sec_y, phi_Astable3.sec_py, color=INK)
 display(fsecP)
 
 
@@ -312,10 +294,10 @@ Cstable5_path = joinpath(save_data_periodic, "Cstable5")
 Astable_path = joinpath(save_data_periodic, "Astable")
 Astable3_path = joinpath(save_data_periodic, "Astable3")
 
-save_section_trajectory_data(phi_unstable, unstable_path; format=:json)
-save_section_trajectory_data(phi_Cstable, Cstable_path; format=:json)
-save_section_trajectory_data(phi_Cstable5, Cstable5_path; format=:json)
-save_section_trajectory_data(phi_Astable, Astable_path; format=:json)
-save_section_trajectory_data(phi_Astable, Astable3_path; format=:json)
+save_trajectory_data(phi_unstable, unstable_path; format=:json)
+save_trajectory_data(phi_Cstable, Cstable_path; format=:json)
+save_trajectory_data(phi_Cstable5, Cstable5_path; format=:json)
+save_trajectory_data(phi_Astable, Astable_path; format=:json)
+save_trajectory_data(phi_Astable3, Astable3_path; format=:json)
 
 

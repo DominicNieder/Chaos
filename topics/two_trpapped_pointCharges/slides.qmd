@@ -384,18 +384,20 @@ Chaotic orbits: densly filled volume.
 
 $T: \Sigma \to \Sigma$, $v \mapsto T(v)$ = next crossing with $\Sigma$.
 
-$T(v):= \Phi(T_{\text{return}}, 0, y, p_x, p_y)$
+$T(v):= \Phi(t_{\text{crossing}}, 0, y, p_x, p_y)$
 
 **Search for Periodic Orbit**
 
-A periodic orbit: $\Phi(T,u)=u$
+A periodic orbit: $\Phi(t,u)=u$
 
 reduced to finding: 
 
-$$ \begin{align}&T^j(v) = v \
+$$ \begin{align}&T^j(v) = v  \\
 \Leftrightarrow F_j(v)= &T^j(v) - v =0\end{align}$$
 
-Solve with **Newtons method**
+$j$ the number of crossings
+
+Solve $F_j(v)=0$ with **Newtons method** 
 
 :::
 
@@ -469,7 +471,7 @@ Poincaré section $\Sigma$ at $x = 0$ for increasing $E$.
 
 Periodic orbits A, B, C: fixed points of $T$, followed in $E$.
 
-Filled: elliptic, $|\operatorname{tr} M - 2| < 2$ · ring: hyperbolic.
+Filled: stable, $|\operatorname{tr} M - 2| < 2$: unstable.
 
 Background: trajectories started between A, B and C.
 :::
@@ -493,54 +495,18 @@ Background: trajectories started between A, B and C.
 ```
 ---
 
-### Hamiltonian systems
 
-$x=(p,q) \in \mathbb{R}^{2d}$
+## Monodromy Matrix {.hh-viz-slide}
 
-$$H(x)=T(p)+U(q)=E$$ 
+::: {.hh-text-box}
+**Monodromy**
+$M: \mathbb{R}^4 \to \mathbb{R}^4$
 
-degrees of freedom (dof) $2d \to 2d-1$
-::: {.columns}
-
-
-::: {.column}
-
-$$\dot{p}=-\frac{\partial H}{\partial q}$$
-
+$M:= d\Phi(T_{\text{period}},u) $
 :::
-
-::: {.column}
-
-$$\dot{q}=\frac{\partial H}{\partial p}$$
-
-:::
-
-:::
-
 
 
 ---
-
-### Hamiltonian systems {data-transition="slide"}
-
-
-
-$x=(p,q) \in \mathbb{R}^{2d}$, and $p,q \in \mathbb{R}^d$
-
-
-$$\begin{pmatrix}\dot{p}\\\dot{q}\end{pmatrix}= \begin{pmatrix}0 & -\mathbb{1} \\ \mathbb{1} & 0\end{pmatrix} \begin{pmatrix} \tfrac{\partial H(x)}{\partial p} \\ \tfrac{\partial H(x)}{\partial q}\end{pmatrix}$$
-
----
-
-### Hamiltonian systems {data-transition="slide"}
-
-$x=(p,q) \in \mathbb{R}^{2d}$
-
-$$\dot{x}= S \frac{\partial H(x)}{\partial x}$$
-
-
-
-- $S= \begin{pmatrix}0 & -\mathbb{1} \\ \mathbb{1} & 0\end{pmatrix} \Rightarrow$ **symplectic geometry**: conservation of phase–space volume!
 
 
 ---
