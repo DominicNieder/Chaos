@@ -20,7 +20,7 @@ format:
 
 $$\frac{d u}{dt} := \dot{u} = f(u) \text{ for } x \in \mathbb{R}^n$$
 
-
+::: {.hh-text-box}
 $\Phi: I \times \mathbb{R}^n \rightarrow \mathbb{R}^n$ 
 
 $\Phi(t,u)$ are the trajectories in *phase space* $\mathbb{R}^n$
@@ -28,11 +28,13 @@ $\Phi(t,u)$ are the trajectories in *phase space* $\mathbb{R}^n$
 a point $u$ in a *phase space* $\mathbb{R}^{n}$ of $n$ degrees of freedom.
 
 Hamiltonian systems: $u=(p_1, \dots, p_N, q_1, \dots, q_N)$
+:::
+
 
 ---
 
 
-## {.hh-viz-slide}
+## Learning Dynamical Systems {.hh-viz-slide}
 
 <!-- ================================================================================
      This slide: the Hénon–Heiles model (Hamiltonian + potential surface)
@@ -44,13 +46,16 @@ Hamiltonian systems: $u=(p_1, \dots, p_N, q_1, \dots, q_N)$
 ::: {.hh-text-box}
 **The Hénon–Heiles model**
 
-$$H(x,y,p_x,p_y) = \tfrac{1}{2m}\left(p_x^2 + p_y^2\right) + V(x, y)$$
+$$H(\underbrace{p_x,p_y, x, y}_{=u}) = \tfrac{1}{2m}\left(p_x^2 + p_y^2\right) + V(x, y)$$
 
 $$V(x,y) = \underbrace{\tfrac{m \omega^2}{2}\left(x^2 + y^2\right)}_{\text{harmonic}} + \lambda \underbrace{\left(x^2 y - \tfrac13 y^3\right)}_{\text{coupling}}$$
 
 Hénon–Heiles: $m, \omega, \lambda = 1$, escape energy $E_\text{esc} = \frac{1}{6\lambda^2} = \frac16$
 
-conservation of energy $H(x,y,p_x,p_y)=E$
+**Symmetries**
+conservation of energy $H(u)=E$
+
+notice the symmetry of the potential
 :::
 
 ```{=html}
@@ -126,7 +131,7 @@ Solutions of Hamilton's equations
 $$\begin{pmatrix}\dot p_x \\ \dot p_y \\ \dot x \\ \dot y \end{pmatrix}= \begin{pmatrix} -\partial H / \partial x \\ - \partial H / \partial y \\ \partial H / \partial p_x \\ \partial H / \partial p_y\end{pmatrix}$$
 
 
-solution $\Phi(t, x, y, p_x, p_y) \in \mathbb{R}^4$ projected on $(x, y)$
+solution $\Phi(t, u) \in \mathbb{R}^4$ projected on $(x, y)$
 
 Each orbit stays inside the region $V(x, y) \le E$.
 
