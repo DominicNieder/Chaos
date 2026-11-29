@@ -1076,17 +1076,30 @@ function crossings(u0, ncross, tmax; p = (1.0,1.0,1.0),
     return (; y, py)
 end
 
-"""
-    background_trajectories(orbits, Es; pairs, nseeds=5, ncross=1000, tfactor=3.0, p)
 
-For each energy in `Es`, place `nseeds` points evenly inside the segments between the
-section points of the periodic orbits named in `pairs` Returns DataFrame(E, pair, seed, y, py).
+
+
+"""
+    background_trajectories(orbits, Es; pairs, nseeds=5, ncross=1000, tfactor=3.0,
+                            unstable=true, ncross_unstable=10ncross, nseeds_unstable=1,
+                            δ=1e-6, p)
+
+Per energy in `Es`:
+- `nseeds` trajectories on each segment between the orbits in `pairs`, `ncross` crossings each;
+- if `unstable`: for every hyperbolic orbit (|tr M − 2| > 2) `nseeds_unstable` trajectories
+  started at distance δ from it, `ncross_unstable` crossings each. They leave the orbit
+  along its unstable manifold and trace it (and the chaotic layer around it).
+  Their `pair` is "U" * orbit name, e.g. "UB".
+Uses the column `M` if present (append_monodrome), otherwise computes the monodromy.
 """
 function background_trajectories(orbits, Es; pairs = [("A","B"), ("A","C"), ("C","B")],
                                  nseeds = 5, ncross = 1000, tfactor = 3.0,
+                                 unstable = true, ncross_unstable = 10ncross,
+                                 nseeds_unstable = 1, δ = 1e-6,
                                  p = (1.0,1.0,1.0))
     bg = DataFrame(E = Float64[], pair = String[], seed = Vector{Float64}[],
                    y = Vector{Float64}[], py = Vector{Float64}[])
+    has_M = "M" ∈ names(orbits)
 
     @showprogress desc = "background" for E in Es
         sub = orbits[orbits.E .== E, :]
@@ -1094,20 +1107,35 @@ function background_trajectories(orbits, Es; pairs = [("A","B"), ("A","C"), ("C"
         vof(s) = (i = findfirst(==(s), sub.str); i === nothing ? nothing : sub.v[i])
         Tmean  = sum(sub.T) / nrow(sub)
 
-        jobs = Tuple{String, Vector{Float64}}[]
+        # (pair, seed, crossings, tmax)
+        jobs = Tuple{String, Vector{Float64}, Int, Float64}[]
         for (a, b) in pairs
             va, vb = vof(a), vof(b)
             (va === nothing || vb === nothing) && continue
             for s in range(0, 1, nseeds + 2)[2:end-1]          # interior points only
                 v = va .+ s .* (vb .- va)
-                in_section(v, E, p) && push!(jobs, (a * b, v))
+                in_section(v, E, p) && push!(jobs, (a * b, v, ncross, tfactor * ncross * Tmean))
+            end
+        end
+
+        if unstable
+            for o in eachrow(sub)
+                M = has_M ? o.M : monodromy(lift(o.v, E, p), o.T; p)
+                all(isfinite, M) || continue
+                abs(tr(M) - 2) > 2 || continue                 # hyperbolic (unstable) only
+                for k in 0:nseeds_unstable-1
+                    φ = π/4 + 2π * k / nseeds_unstable         # generic direction, not along an axis
+                    v = o.v .+ δ .* [cos(φ), sin(φ)]
+                    in_section(v, E, p) &&
+                        push!(jobs, ("U" * o.str, v, ncross_unstable, tfactor * ncross_unstable * o.T))
+                end
             end
         end
 
         res = Vector{Any}(undef, length(jobs))
         Threads.@threads for k in eachindex(jobs)
-            pair, v = jobs[k]
-            res[k] = (pair, v, crossings(lift(v, E, p), ncross, tfactor * ncross * Tmean; p))
+            pair, v, n, tmax = jobs[k]
+            res[k] = (pair, v, crossings(lift(v, E, p), n, tmax; p))
         end
         for (pair, v, c) in res
             push!(bg, (E, pair, v, c.y, c.py))
@@ -1125,30 +1153,44 @@ end
 const QMAX = 0xffff
 quant(x, lo, hi) = round(UInt16, clamp((x - lo) / (hi - lo), 0, 1) * QMAX)
 
+using Base64, Statistics
+
+const QMAX = 0xffff
+quant(x, lo, hi) = round(UInt16, clamp((x - lo) / (hi - lo), 0, 1) * QMAX)
+"p-quantile (0 ≤ p ≤ 1) without Statistics: the value at position p of the sorted data."
+qtl(v, p) = partialsort(v, clamp(round(Int, p * (length(v) - 1)) + 1, 1, length(v)))
 """
-    save_background_chunks(bg, dir; format=:bin, box=nothing)
+    save_background_chunks(bg, dir; format=:bin, box=nothing, q=0.001)
 
 One file per energy: header [ntraj::UInt32, (len::UInt32, pair::UInt32) × ntraj],
-then interleaved (y, py)::UInt16 points, little-endian. `index.json`/`index.js`
-holds the energies, file names, pair labels and the quantisation box.
-format = :bin (served over HTTP) or :js (base64, works over file://).
+then interleaved (y, py)::UInt16, little-endian; plus index.json.
+`box = (ylo, yhi, plo, phi)`; default: the q … 1−q quantiles of all finite points,
+so escaping trajectories (E > 1/6) cannot stretch it. Points outside the box are dropped.
 """
-function save_background_chunks(bg, dir; format = :bin, box = nothing)
+function save_background_chunks(bg, dir; format = :bin, box = nothing, q = 0.001)
     mkpath(dir)
     pairs = sort(unique(bg.pair))
-    box   = something(box, (extrema(reduce(vcat, bg.y))..., extrema(reduce(vcat, bg.py))...))
+    if box === nothing
+        ys  = filter(isfinite, reduce(vcat, bg.y))
+        pys = filter(isfinite, reduce(vcat, bg.py))
+        box = (qtl(ys, q), qtl(ys, 1 - q), qtl(pys, q), qtl(pys, 1 - q))
+    end
     ylo, yhi, plo, phi = box
-    Es    = sort(unique(bg.E))
-    files = String[]
+    (yhi > ylo && phi > plo) || error("degenerate box $box")
+    inside(y, p) = isfinite(y) && isfinite(p) && ylo <= y <= yhi && plo <= p <= phi
 
+    Es, files, dropped = sort(unique(bg.E)), String[], 0
     for (k, E) in enumerate(Es)
-        sub = bg[bg.E .== E, :]
-        io  = IOBuffer()
+        sub  = bg[bg.E .== E, :]
+        keep = [findall(i -> inside(r.y[i], r.py[i]), eachindex(r.y)) for r in eachrow(sub)]
+        dropped += sum(length, sub.y) - sum(length, keep)
+
+        io = IOBuffer()
         write(io, htol(UInt32(nrow(sub))))
-        for r in eachrow(sub)
-            write(io, htol(UInt32(length(r.y))), htol(UInt32(findfirst(==(r.pair), pairs) - 1)))
+        for (r, idx) in zip(eachrow(sub), keep)
+            write(io, htol(UInt32(length(idx))), htol(UInt32(findfirst(==(r.pair), pairs) - 1)))
         end
-        for r in eachrow(sub), i in eachindex(r.y)
+        for (r, idx) in zip(eachrow(sub), keep), i in idx
             write(io, htol(quant(r.y[i], ylo, yhi)), htol(quant(r.py[i], plo, phi)))
         end
         bytes = take!(io)
@@ -1162,8 +1204,33 @@ function save_background_chunks(bg, dir; format = :bin, box = nothing)
             push!(files, name * ".js")
         end
     end
-
+    @info "background chunks written" box dropped_points = dropped
     index = (; E = Es, box = (; ylo, yhi, plo, phi), pairs, files, qmax = Int(QMAX), format = string(format))
     return _write_trajectory_data(joinpath(dir, "index"), "bgIndex", index,
                                   format === :bin ? :json : :js)
+end
+
+
+"""
+    save_orbits_json(orbits, path; sigdigits = 8)
+
+Write the orbit DataFrame (columns E, v, T, str; optionally M) as JSON, grouped by
+family (str). If M exists, tr(M) is included. NaN/Inf become null.
+"""
+function save_orbits_json(orbits::AbstractDataFrame, path; sigdigits = 8)
+    r(x) = isfinite(x) ? round(x; sigdigits) : nothing
+    sorted = sort(orbits, :E)
+    has_M  = "M" ∈ names(sorted)
+
+    families = Dict(
+        string(key.str) => merge(
+            (E = r.(g.E), y = r.(first.(g.v)), py = r.(last.(g.v)), T = r.(g.T)),
+            has_M ? (trM = r.(tr.(g.M)),) : (;))
+        for (key, g) in pairs(groupby(sorted, :str)))
+
+    mkpath(dirname(abspath(path)))
+    open(path, "w") do io
+        JSON3.write(io, (; families))
+    end
+    return abspath(path)
 end

@@ -395,9 +395,7 @@ reduced to finding:
 $$ \begin{align}&T^j(v) = v \
 \Leftrightarrow F_j(v)= &T^j(v) - v =0\end{align}$$
 
-Solve with Newtons method:
-
-$DF_j(v)$
+Solve with **Newtons method**
 
 :::
 
@@ -462,6 +460,38 @@ $DF_j(v)$
 ---
 
 
+## Section scan {.hh-viz-slide}
+
+::: {.hh-text-box}
+**Scanning the energy**
+
+Poincaré section $\Sigma$ at $x = 0$ for increasing $E$.
+
+Periodic orbits A, B, C: fixed points of $T$, followed in $E$.
+
+Filled: elliptic, $|\operatorname{tr} M - 2| < 2$ · ring: hyperbolic.
+
+Background: trajectories started between A, B and C.
+:::
+
+```{=html}
+<div class="hh-viz">
+  <canvas id="hh-section-scan-plot" class="hh-viz-canvas" role="img"
+          aria-label="Poincaré sections at x = 0 for increasing energy"></canvas>
+  <div class="hh-viz-legend hh-scan-legend" aria-label="Legend"></div>
+  <div class="hh-viz-controls">
+    <div class="hh-poincare-controls">
+      <label for="hh-section-scan-energy">Energy E</label>
+      <input id="hh-section-scan-energy" type="range" min="0" max="0" step="1" value="0"
+             aria-label="Energy of the section">
+      <output id="hh-section-scan-value" for="hh-section-scan-energy">E = –</output>
+    </div>
+    <p id="hh-section-scan-status" class="hh-viz-status" role="status" aria-live="polite">Loading…</p>
+  </div>
+</div>
+<script type="module" src="section-scan-viz.js"></script>
+```
+---
 
 ### Hamiltonian systems
 

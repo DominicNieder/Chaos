@@ -319,26 +319,3 @@ save_section_trajectory_data(phi_Astable, Astable_path; format=:json)
 save_section_trajectory_data(phi_Astable, Astable3_path; format=:json)
 
 
-
-# select orbits to get good understanding of phase-spcace
-
-
-# energy range range(E0, 1/8, 1000)
-
-# A, B, C trajectory at E0
-
-# find bifurcating preriodic orbits for A, B, C theta=1/7, 1/6, 1/5, 1/4, 1/3,  
-
-# find trajectories between A, B, C as funcitons of the poincare-map positions at E0
-# i.e. range(abs(vA-vB),3), range(abs(vA-vC),3), range(abs(vB-vC),3)
-
-# perform symmetry transformation to all periodic orbits
-
-
-
-
-# ============================
-#   finding periodic orbits
-# ============================
-
-# one 3D trajectory, that x, y, px -> Pmap

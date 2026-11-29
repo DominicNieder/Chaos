@@ -1,4 +1,3 @@
-
 // =====================================================================================
 // Slide "Return map T: Σ → Σ"
 //
@@ -64,6 +63,18 @@ const SETTINGS = {
     label: "Σ",              // shown at the top-left corner of the plane
   },
   boundaryColor: "#e8ebf0",  // the accessible region ½p_y² + V(0, y) ≤ E
+
+  // Guide lines in the plane Σ: the axes y = 0, p_y = 0 and the extent of the boundary
+  // (y = y_min, y = y_max, p_y = ±p_y,max). Legend button "Grid lines" switches them.
+  guides: {
+    show: true,                // initial state
+    color: "#9aa3b2",
+    axisOpacity: 0.55,         // y = 0, p_y = 0
+    extentOpacity: 0.35,       // y_min, y_max, ±p_y,max
+    width: 1,                  // CSS px
+    labels: true,              // y_min = …, … at the line ends
+    values: true,              // include the numbers in the labels
+  },
  
   // T as a jump on Σ: a straight arrow Tⁿ⁻¹v → Tⁿv lying in the plane.
   arrows: {
@@ -244,6 +255,51 @@ async function initializeReturnMap() {
   view.add(createPolyline(cap.outline, view.trackLineMaterial(createLineMaterial({
     color: SETTINGS.boundaryColor, linewidth: 1.6, depthMin: 1,
   }))));
+
+  // Guide lines in Σ (just in front of the plane), each with an HTML label at one end.
+  const guides = [];                                    // { line, label, at: [y, p_y] }
+  {
+    const g = SETTINGS.guides;
+    const x = 0.001;
+    const yA = yLow - m;
+    const yB = yHigh + m;
+    const pA = -pyMax - m;
+    const pB = pyMax + m;
+    const number = v => (g.values ? ` = ${v.toFixed(2).replace("-", "−")}` : "");
+    const specs = [
+      { from: [0, pA], to: [0, pB], opacity: g.axisOpacity, text: "y = 0", at: [0, pA] },
+      { from: [yA, 0], to: [yB, 0], opacity: g.axisOpacity, text: "p<sub>y</sub> = 0", at: [yB, 0] },
+      { from: [yLow, pA], to: [yLow, pB], opacity: g.extentOpacity, text: `y<sub>min</sub>${number(yLow)}`, at: [yLow, pA] },
+      { from: [yHigh, pA], to: [yHigh, pB], opacity: g.extentOpacity, text: `y<sub>max</sub>${number(yHigh)}`, at: [yHigh, pA] },
+      { from: [yA, pyMax], to: [yB, pyMax], opacity: g.extentOpacity, text: `p<sub>y,max</sub>${number(pyMax)}`, at: [yB, pyMax] },
+      { from: [yA, -pyMax], to: [yB, -pyMax], opacity: g.extentOpacity, text: `−p<sub>y,max</sub>`, at: [yB, -pyMax] },
+    ];
+    for (const spec of specs) {
+      const material = view.trackLineMaterial(createLineMaterial({ color: g.color, linewidth: g.width, depthMin: 1 }));
+      material.transparent = true;
+      material.opacity = spec.opacity;
+      const line = view.add(createPolyline(new Float32Array([x, ...spec.from, x, ...spec.to]), material));
+      line.renderOrder = 0;
+      let label = null;
+      if (g.labels) {
+        label = document.createElement("span");
+        label.innerHTML = spec.text;
+        label.style.cssText = "position:absolute;font-size:0.5em;white-space:nowrap;" +
+          `color:${g.color};text-shadow:0 0 4px #000,0 0 2px #000;` +
+          (spec.at[1] === 0 || spec.at[0] === yB ? "transform:translate(0.4em,-50%);" : "transform:translate(-50%,0.3em);");
+        labelLayer.append(label);
+      }
+      guides.push({ line, label, at: spec.at });
+    }
+    view.onAfterRender(({ project }) => {
+      for (const guide of guides) {
+        if (!guide.label || guide.label.hidden) continue;
+        const { x: left, y: top } = project(0, ...guide.at);
+        guide.label.style.left = `${left}px`;
+        guide.label.style.top = `${top}px`;
+      }
+    });
+  }
  
   // The label Σ, an HTML element kept at the top-left corner of the plane (see 4e).
   const planeLabel = document.createElement("span");
@@ -349,7 +405,7 @@ async function initializeReturnMap() {
   // refresh() combines both. While an arc is being drawn, its point, label and arrow
   // wait for it (it.pending).
   const revealed = new Set();                           // "k:n" of revealed iterates
-  const switched = { arcs: true, arrows: true };
+  const switched = { arcs: true, arrows: true, guides: SETTINGS.guides.show };
  
   function refresh() {
     for (const it of iterates) {
@@ -358,6 +414,10 @@ async function initializeReturnMap() {
       it.label.hidden = !(on && !it.pending);
       if (it.arrow) it.arrow.visible = on && !it.pending && switched.arrows;
       if (it.arc) it.arc.visible = on && switched.arcs;
+    }
+    for (const guide of guides) {
+      guide.line.visible = switched.guides;
+      if (guide.label) guide.label.hidden = !switched.guides;
     }
     view.invalidate();
   }
@@ -440,6 +500,8 @@ async function initializeReturnMap() {
     if (iterates.some(it => it.arrow)) {
       addButton("→ Arrows T", "Show/hide the arrows Tⁿ⁻¹v → Tⁿv in the plane", "arrows");
     }
+    addButton(`<i class="hh-legend-line" style="background: ${SETTINGS.guides.color}"></i>Grid lines`,
+      "Show/hide y = 0, p_y = 0 and the extent of the boundary", "guides");
   }
  
   // 4g. One invisible reveal.js fragment per step: the presenter's clicks drive the slide.
@@ -482,4 +544,3 @@ initializeReturnMap().catch(error => {
   const status = document.querySelector("#hh-return-map-status");
   if (status) status.textContent = error.message;
 });
- 

@@ -19,6 +19,7 @@ project:
     - "topics/two_trpapped_pointCharges/hh-energy.js"
     - "topics/two_trpapped_pointCharges/hh-data.js"
     - "topics/two_trpapped_pointCharges/hh-scene.js"
+    - "opics/two_trpapped_pointCharges/section-scan-viz.js"
     - "vendor/three/**"
     - "data/henon-heiles/presentation/bin/**"
     - "data/henon-heiles/presentation/1trajectory/chaotic_short.json"
@@ -26,6 +27,7 @@ project:
     - "data/henon-heiles/presentation/1trajectory/chaotic_long.json"
     - "data/henon-heiles/presentation/1trajectory/regular_long.json"
     - "data/henon-heiles/presentation/poincare-map/**"
+    - "data/henon-heiles/presentation/poincare-scan/"
 website:
   title: "Chaos"
   # page-footer:
