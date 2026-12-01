@@ -15,25 +15,6 @@ format:
 
 
 
-## Dynamical Systems
-
-
-$$\frac{d u}{dt} := \dot{u} = f(u) \text{ for } x \in \mathbb{R}^n$$
-
-::: {.hh-text-box}
-$\Phi: I \times \mathbb{R}^n \rightarrow \mathbb{R}^n$ 
-
-$\Phi(t,u)$ are the trajectories in *phase space* $\mathbb{R}^n$
-
-a point $u$ in a *phase space* $\mathbb{R}^{n}$ of $n$ degrees of freedom.
-
-Hamiltonian systems: $u=(p_1, \dots, p_N, q_1, \dots, q_N)$
-:::
-
-
----
-
-
 ## Learning Dynamical Systems {.hh-viz-slide}
 
 <!-- ================================================================================
@@ -43,7 +24,7 @@ Hamiltonian systems: $u=(p_1, \dots, p_N, q_1, \dots, q_N)$
      Part 3 (CSS):      styles used only by this slide.
      ================================================================================ -->
 
-::: {.hh-text-box}
+::: {.left-text-box}
 **The Hénon–Heiles model**
 
 $$H(\underbrace{p_x,p_y, x, y}_{=u}) = \tfrac{1}{2m}\left(p_x^2 + p_y^2\right) + V(x, y)$$
@@ -52,10 +33,10 @@ $$V(x,y) = \underbrace{\tfrac{m \omega^2}{2}\left(x^2 + y^2\right)}_{\text{harmo
 
 Hénon–Heiles: $m, \omega, \lambda = 1$, escape energy $E_\text{esc} = \frac{1}{6\lambda^2} = \frac16$
 
-**Symmetries**
-conservation of energy $H(u)=E$
 
-notice the symmetry of the potential
+
+
+
 :::
 
 ```{=html}
@@ -81,18 +62,21 @@ notice the symmetry of the potential
   </div>
 </div>
 <style>
-/* ---- Text box on the left of a visualisation slide --------------------------------
-   Use it in Markdown:   ::: {.hh-text-box}  … text, $maths$, lists …  :::
-   The figure moves automatically into the space to the right (insetsFor in hh-scene.js).
-   Width:   ::: {.hh-text-box style="width: 30%"}      (default 34 %)
+/* ---- Text boxes on a visualisation slide -------------------------------------------
+   Use them in Markdown:
+     ::: {.left-text-box}   … :::   box on the left,  figure moves to the right
+     ::: {.right-text-box}  … :::   box on the right, figure moves to the left
+     ::: {.text-box}        … :::   full-width box (figure is not moved; for text-only slides)
+   The figure placement is done by insetsFor in hh-scene.js.
+   Width:   ::: {.left-text-box style="width: 30%"}      (default 34 %)
    Step by step: put parts in  ::: {.fragment}  … :::  (see ADDING_A_SLIDE.md, section 9). */
-.reveal .hh-viz-slide .hh-text-box,
+.reveal .hh-viz-slide .left-text-box,
+.reveal .hh-viz-slide .right-text-box,
+.reveal .hh-viz-slide .text-box,
 .reveal .hh-viz-slide .hh-formula-panel {
   position: absolute;
   top: 1.2em;
-  left: 1.2em;
   z-index: 3;
-  width: 34%;
   max-height: calc(100% - 9em);
   overflow: hidden;
   box-sizing: border-box;
@@ -103,14 +87,17 @@ notice the symmetry of the potential
   text-align: left;
   pointer-events: none;      /* dragging over the box still rotates the view */
 }
-/* On slides with a title, the box starts below the title. */
-.reveal .slides section.hh-viz-slide:has(> h2) .hh-text-box {
-  top: 4.2em;
-}
-.reveal .hh-viz-slide .hh-text-box p,
-.reveal .hh-viz-slide .hh-formula-panel p { margin: 0.35em 0; }
-.reveal .hh-viz-slide .hh-text-box ul { margin: 0.3em 0 0.3em 1.1em; }
-.reveal .hh-viz-slide .hh-text-box .fragment { pointer-events: none; }
+.reveal .hh-viz-slide .left-text-box,
+.reveal .hh-viz-slide .hh-formula-panel { left: 1.2em; width: 34%; }
+/* The legend sits top right, so the right box starts lower. */
+.reveal .hh-viz-slide .right-text-box   { right: 1.2em; width: 34%; top: 4.2em; }
+.reveal .hh-viz-slide .text-box         { left: 1.2em; right: 1.2em; }
+/* On slides with a title, the boxes start below the title. */
+.reveal .slides section.hh-viz-slide:has(> h2) :is(.left-text-box, .text-box) { top: 4.2em; }
+.reveal .slides section.hh-viz-slide:has(> h2) .right-text-box { top: 7.2em; }
+.reveal .hh-viz-slide :is(.left-text-box, .right-text-box, .text-box, .hh-formula-panel) p { margin: 0.35em 0; }
+.reveal .hh-viz-slide :is(.left-text-box, .right-text-box, .text-box) ul { margin: 0.3em 0 0.3em 1.1em; }
+.reveal .hh-viz-slide :is(.left-text-box, .right-text-box, .text-box) .fragment { pointer-events: none; }
 /* Short coloured line in the legend (for contour lines). */
 .reveal .hh-legend-line {
   display: inline-block;
@@ -124,7 +111,7 @@ notice the symmetry of the potential
 
 ## {.hh-viz-slide}
 
-::: {.hh-text-box}
+::: {.left-text-box}
 **Trajectories in configuration space**
 
 Solutions of Hamilton's equations 
@@ -282,7 +269,7 @@ Regular orbit stays confined.
 
 ## {.hh-viz-slide}
 
-::: {.hh-text-box}
+::: {.left-text-box}
 **The energy shell**
 
 $H(x, y, p_x, p_y) = E$: the motion is confined to a
@@ -317,7 +304,7 @@ $p_x = \pm\sqrt{2m(E - V) - p_y^2}$.
 
 ## Moving section plane {.hh-viz-slide}
 
-::: {.hh-text-box}
+::: {.left-text-box}
 **Cutting the shell**
 
 The plane $x = c$ cuts $\mathcal{M}_E$ in a 2-dimensional section.
@@ -352,7 +339,7 @@ Filled: crossings with $p_x > 0$ (uniqueness of section).
 
 ## Poincaré map at x = 0 {.hh-viz-slide}
 
-::: {.hh-text-box}
+::: {.left-text-box}
 **Surface of section**
 
 $\Sigma = \{x = 0,\ p_x > 0\} \cap \mathcal{M}_E$, coordinates $v=(y, p_y)$.
@@ -375,7 +362,6 @@ Chaotic orbits: densly filled volume.
   </div>
   <div class="hh-viz-controls">
     <p id="hh-fixed-section-status" class="hh-viz-status" role="status" aria-live="polite">
-      Drag to pan; scroll over the map to zoom.
     </p>
   </div>
 </div>
@@ -384,25 +370,23 @@ Chaotic orbits: densly filled volume.
 
 ## Return map {.hh-viz-slide}
 
-::: {.hh-text-box}
-**The return map**
-
-$T: \Sigma \to \Sigma$, $v \mapsto T(v)$ = next crossing with $\Sigma$.
-
-$T(v):= \Phi(t_{\text{crossing}}, 0, y, p_x, p_y)$
-
-**Search for Periodic Orbit**
+::: {.left-text-box}
+**Periodic Orbit**
 
 A periodic orbit: $\Phi(t,u)=u$
 
-reduced to finding: 
+**The return map**
+
+$T: \Sigma \to \Sigma$
+$T:=\Phi(t_{\text{return}},u)$
+
+reduced to finding roots of 2D Map. 
 
 $$ \begin{align}&T^j(v) = v  \\
-\Leftrightarrow F_j(v)= &T^j(v) - v =0\end{align}$$
+\Leftrightarrow ´&T^j(v) - v =0\end{align}$$
 
 $j$ the number of crossings
 
-Solve $F_j(v)=0$ with **Newtons method** 
 
 :::
 
@@ -467,9 +451,36 @@ Solve $F_j(v)=0$ with **Newtons method**
 ---
 
 
+## Monodromy Matrix {.hh-viz-slide}
+
+::: {.text-box style="font-size: 0.75em"}
+**Monodromy** – 'once-around map', $u$ on a periodic orbit with period $T_p$
+
+$M := d\Phi(T_p, u) \in \mathbb{R}^{4\times4}$, $\quad \delta u(T_p) = M\,\delta u(0)$
+
+Numerically, column by column ($e_j \in \{e_{p_x}, e_{p_y}, e_x, e_y\}$):
+$$M_{\cdot j} \approx \frac{\Phi(T_p, u + \delta e_j) - \Phi(T_p, u)}{\delta}$$
+
+**Symplectic:** $M^\top J M = J$, $\; J = \begin{pmatrix} 0 & -I \\ I & 0 \end{pmatrix}$ $\;\Rightarrow\; \det M = 1$
+
+- eigenvalues in quadruples: $\lambda,\ 1/\lambda,\ \bar\lambda,\ 1/\bar\lambda$
+- flow direction + energy conservation: $\lambda_{1,2} = 1$
+- remaining pair: $\lambda,\ 1/\lambda$ $\;\Rightarrow\; \operatorname{tr} M = 2 + \lambda + 1/\lambda$
+
+| $\lambda$ | orbit | $\lvert\operatorname{tr} M - 2\rvert$ |
+|---|---|---|
+| $e^{\pm i\theta}$ (unit circle) | stable (elliptic) | $< 2$ |
+| real, $\lvert\lambda\rvert > 1$ | unstable (hyperbolic) | $> 2$ |
+:::
+
+
+
+---
+
+
 ## Section scan {.hh-viz-slide}
 
-::: {.hh-text-box}
+::: {.left-text-box}
 **Scanning the energy**
 
 Poincaré section $\Sigma$ at $x = 0$ for increasing $E$.
@@ -501,17 +512,7 @@ Background: trajectories started between A, B and C.
 ---
 
 
-## Monodromy Matrix {.hh-viz-slide}
 
-::: {.hh-text-box}
-**Monodromy**
-$M: \mathbb{R}^4 \to \mathbb{R}^4$
-
-$M:= d\Phi(T_{\text{period}},u) $
-:::
-
-
----
 
 
 ---

@@ -1,4 +1,4 @@
-
+ 
 // Shared WebGL (three.js) infrastructure for the Hénon–Heiles slides.
 //
 // World coordinates: X = x, Y = y, Z = p_y.
@@ -592,20 +592,26 @@ export function animate(duration, step, done) {
  * The free area for the figure (CSS px from each edge of the slide):
  * - top:    below the legend (top right), if there is one,
  * - bottom: above the controls bar,
- * - left:   to the right of a text box (::: {.hh-text-box} in slides.qmd), if the slide has one.
+ * - left:   to the right of a left text box  (::: {.left-text-box} in slides.qmd), if any,
+ * - right:  to the left of a right text box  (::: {.right-text-box} in slides.qmd), if any.
+ * A full-width ::: {.text-box} does not move the figure.
  * Measured anew for every frame, so changing the text or the box width just works.
  */
 export function insetsFor(container, { top = 16, side = 24, gap = 32 } = {}) {
   const slide = container.closest("section");
   return () => {
     const controls = container.querySelector(".hh-viz-controls");
-    const textBox = slide?.querySelector(".hh-text-box, .hh-formula-panel");
-    const left = textBox && textBox.offsetWidth
-      ? textBox.offsetLeft + textBox.offsetWidth + gap
+    const leftBox = slide?.querySelector(".left-text-box, .hh-formula-panel");
+    const rightBox = slide?.querySelector(".right-text-box");
+    const left = leftBox && leftBox.offsetWidth
+      ? leftBox.offsetLeft + leftBox.offsetWidth + gap
+      : side;
+    const right = rightBox && rightBox.offsetWidth
+      ? container.clientWidth - rightBox.offsetLeft + gap
       : side;
     const legend = container.querySelector(".hh-viz-legend");
     const below = legend && legend.offsetHeight ? legend.offsetTop + legend.offsetHeight + 8 : top;
-    return { top: Math.max(top, below), right: side, left, bottom: (controls?.offsetHeight ?? 0) + 12 };
+    return { top: Math.max(top, below), right, left, bottom: (controls?.offsetHeight ?? 0) + 12 };
   };
 }
  

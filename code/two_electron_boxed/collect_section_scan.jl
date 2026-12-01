@@ -44,7 +44,7 @@ n4 = number_of_slices
 
 tinit = 2000
 
-E_scan1 = collect(range(-500, -1.0, length=n1))
+E_scan1 = collect(range(-5000, -1.0, length=n1))
 E_scan2 = collect(range(-2, -0.3, length=n2))
 E_scan3 = collect(range(-0.3, 2, length=n3))
 E_scan4 = collect(range(2, 5_000, length=n4))

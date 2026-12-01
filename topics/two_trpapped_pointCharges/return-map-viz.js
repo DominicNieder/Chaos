@@ -34,18 +34,12 @@ const SETTINGS = {
     { trajectory: 1, iterates: [0] },          // v_Ch
     { trajectory: 1, iterates: [1] },          // T v_Ch
     { trajectory: 1, iterates: [2] },          // T² v_Ch
-    { trajectory: 1, iterates: [3] },          // T³ v_Ch
-    { trajectory: 1, iterates: [4] },          // T⁴ v_Ch
-    { trajectory: 2, iterates: [0, 1, 2, 3, 4] },
-    { trajectory: 3, iterates: [0, 1, 2, 3, 4] },
+    { trajectory: 1, iterates: [3, 4] },          // T³ v_Ch T⁴v_Ch
     { trajectory: 6, iterates: [0, 1, 2, 3, 4] },
     // { periodic: "A" } shows periodic orbit A (ids: SETTINGS.periodic.orbits).
     // Several at once: { periodic: ["A", "C"] }.
     { periodic: "A" },
-    { periodic: "A3" },
-    { periodic: "C" },
-    { periodic: "C5" },
-    { periodic: "U" },
+    { periodic: "A3" }
   ],
  
   // Periodic orbits from poincare-map/periodicABC/. Each file is either a trajectory
@@ -118,8 +112,11 @@ const SETTINGS = {
     headWidth: 10,           // head width belonging to that length (keeps the shape)
     headFraction: 0.25,      // head ≤ this fraction of the arrow → short arrows, small heads
     gap: 0.004,              // space left free around the points
+    labels: true,            // label the arrow into Tⁿv with Tⁿ (T, T², T³, …)
+    labelOffset: 14,         // distance of the label from the arrow's middle (screen px)
   },
   showArcs: true,            // the 3D trajectory arc Tⁿ⁻¹v → Tⁿv
+  markerLabels: false,       // labels v, Tv, T²v, … / v*, Tv*, … at the markers
 };
  
 const dataRoot = new URL("../../data/henon-heiles/presentation/poincare-map/", import.meta.url);
@@ -137,6 +134,9 @@ function iterateLabel(n, name, symbol = "v") {
   const power = n === 0 ? "" : n === 1 ? "T" : `T<sup>${n}</sup>`;
   return `${power}${symbol}<sub>${name}</sub>`;
 }
+ 
+/** Arrow label: T, T², T³, … (the arrow into Tⁿv). */
+const powerLabel = n => (n === 1 ? "T" : `T<sup>${n}</sup>`);
  
 /** The ids of the periodic orbits a step shows ([] for other steps). */
 const periodicIds = step => (step.periodic == null ? [] : [].concat(step.periodic));
@@ -168,6 +168,7 @@ function createArrow(view, from, to, color) {
   head.frustumCulled = false;
   group.add(shaft, head);
   group.traverse(object => { object.renderOrder = 5; });
+  group.userData.ends = [start, tip];                  // (y, p_y) of shaft start and tip
  
   group.userData.layout = scale => {
     // Head: at most headLength screen px, and at most headFraction of the arrow.
@@ -508,6 +509,20 @@ async function initializeReturnMap() {
     view.add(new THREE.Points(geometry, material)).renderOrder = 1;
   });
  
+  // Arrow labels Tⁿ: HTML elements placed beside the middle of their arrow (see 4e'').
+  const arrowLabels = [];                               // { arrow, label }
+  function addArrowLabel(arrow, n, color) {
+    if (!SETTINGS.arrows.labels) return;
+    const label = document.createElement("span");
+    label.className = "hh-arrow-label";
+    label.innerHTML = powerLabel(n);
+    label.style.cssText = `position:absolute;transform:translate(-50%,-50%);font-size:0.62em;` +
+      `font-weight:bold;white-space:nowrap;color:${color};text-shadow:0 0 4px #000,0 0 2px #000;`;
+    label.hidden = true;
+    labelLayer.append(label);
+    arrowLabels.push({ arrow, label });
+  }
+ 
   // 4e. Iterates: per trajectory one marker, one label and one arc per iterate.
   const iterates = [];                                  // { k, n, marker, label, arc }
   for (const [k, detail] of detailOf) {
@@ -542,7 +557,7 @@ async function initializeReturnMap() {
       let arrow = null;
       if (SETTINGS.arrows.show && n > 0) {
         arrow = createArrow(view, detail.points[n - 1], point, SETTINGS.arrows.color ?? color);
-        if (arrow) { arrow.visible = false; view.add(arrow); }
+        if (arrow) { arrow.visible = false; view.add(arrow); addArrowLabel(arrow, n, color); }
       }
       iterates.push({ k, n, point, marker, label, arc, arrow });
     });
@@ -593,7 +608,7 @@ async function initializeReturnMap() {
     if (SETTINGS.arrows.show && n > 1) {
       for (let k = 0; k < n; k += 1) {
         const arrow = createArrow(view, orbit.points[k], orbit.points[(k + 1) % n], SETTINGS.arrows.color ?? spec.color);
-        if (arrow) { arrow.visible = false; view.add(arrow); arrows.push(arrow); }
+        if (arrow) { arrow.visible = false; view.add(arrow); arrows.push(arrow); addArrowLabel(arrow, k + 1, spec.color); }
       }
     }
     periodics.push({ id, spec, orbit, marker, labels, curve, arrows, pending: false });
@@ -610,6 +625,20 @@ async function initializeReturnMap() {
  
   // HTML labels follow their 3D points after every frame.
   view.onAfterRender(({ project }) => {
+    // 4e''. Arrow labels: beside the arrow's middle, on the side facing up on screen.
+    for (const { arrow, label } of arrowLabels) {
+      label.hidden = !arrow.visible;
+      if (label.hidden) continue;
+      const [start, tip] = arrow.userData.ends;
+      const a = project(0, ...start);
+      const b = project(0, ...tip);
+      const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      let [nx, ny] = [-(b.y - a.y) / length, (b.x - a.x) / length];
+      if (ny > 0) [nx, ny] = [-nx, -ny];
+      const d = SETTINGS.arrows.labelOffset;
+      label.style.left = `${(a.x + b.x) / 2 + d * nx}px`;
+      label.style.top = `${(a.y + b.y) / 2 + d * ny}px`;
+    }
     const corner = project(0, ...corners.topLeft);
     planeLabel.style.left = `${corner.x}px`;
     planeLabel.style.top = `${corner.y}px`;
@@ -658,14 +687,14 @@ async function initializeReturnMap() {
     for (const it of iterates) {
       const on = revealed.has(`${it.k}:${it.n}`);
       it.marker.visible = on && !it.pending;
-      it.label.hidden = !(on && !it.pending);
+      it.label.hidden = !(SETTINGS.markerLabels && on && !it.pending);
       if (it.arrow) it.arrow.visible = on && !it.pending && switched.arrows;
       if (it.arc) it.arc.visible = on && switched.arcs;
     }
     for (const pr of periodics) {
       const on = revealedPeriodic.has(pr.id) && switched.periodic;
       pr.marker.visible = on && !pr.pending;
-      for (const { label } of pr.labels) label.hidden = !(on && !pr.pending);
+      for (const { label } of pr.labels) label.hidden = !(SETTINGS.markerLabels && on && !pr.pending);
       for (const arrow of pr.arrows) arrow.visible = on && !pr.pending && switched.arrows;
       if (pr.curve) pr.curve.visible = on && switched.periodicArcs;
     }
