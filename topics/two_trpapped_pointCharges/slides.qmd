@@ -683,8 +683,118 @@ add(svg, "text", { class: "tc-small", x: inset.cx, y: ay - 10 }, LABELS.insetGap
 </script>
 ```
  
- 
 ---
-
-
-## Section Scan {.hh-viz-slide}
+ 
+# Section scan I {.hh-viz-slide}
+ 
+::: {.left-text-box}
+**Surface of section**
+ 
+$x_L = 0$; record $(x_R, p_R)$.
+ 
+**Boundary** ($p_L = 0$)
+ 
+$$\frac{p_R^2}{2m} + \frac{C}{|x_R - x_L|} = E$$
+ 
+$E < 0$: $\;x_R - x_L \le |C|/|E|$
+ 
+Deeply bound: the section shrinks towards the collision $x_R \to x_L$.
+:::
+ 
+```{=html}
+<div class="hh-viz tc-scan" data-scan-dir="section_scan_range1/E_scan"
+     data-frame="volume" data-volume="0.99">
+  <canvas id="tc-scan-plot-1" class="hh-viz-canvas tc-scan-plot" role="img"
+          aria-label="Surface of section (x_R, p_R) for energies from −5000 to −1"></canvas>
+  <div class="hh-viz-legend" aria-label="Legend">
+    <span><i class="hh-legend-swatch tc-swatch-crossing"></i>crossings</span>
+    <span><i class="hh-legend-line" style="background: #e8ebf0"></i>Section boundary (p<sub>L</sub> = 0)</span>
+  </div>
+  <div class="hh-viz-controls">
+    <div class="hh-poincare-controls">
+      <label for="tc-scan-energy-1">Energy E</label>
+      <input id="tc-scan-energy-1" class="tc-scan-energy" type="range" min="0" max="0" step="1" value="0"
+             aria-label="Energy of the section">
+      <output id="tc-scan-value-1" class="tc-scan-value" for="tc-scan-energy-1">E = –</output>
+    </div>
+    <p class="hh-viz-status tc-scan-status" role="status" aria-live="polite">Loading…</p>
+  </div>
+</div>
+<style>
+.reveal .tc-swatch-crossing { background: rgb(190, 196, 206); }
+/* Scan I is the top of a vertical stack (level-1 heading): give its h1 the look and
+   layout of the h2 titles on the other visualisation slides. */
+.reveal .slides section.hh-viz-slide > h1 {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+  font-size: var(--r-heading2-size);
+  text-align: left;
+}
+.reveal .slides section.hh-viz-slide:has(> h1) :is(.left-text-box, .text-box) { top: 4.2em; }
+.reveal .slides section.hh-viz-slide:has(> h1) .right-text-box { top: 7.2em; }
+</style>
+```
+ 
+## Section scan II {.hh-viz-slide}
+ 
+::: {.left-text-box}
+**Reaching the outer wall**
+ 
+$x_R - x_L \le |C|/|E|$ reaches $L$ at $E = -|C|/L = -1$.
+ 
+$E > -1$: the outer wall $x_R = L$ bounds the section; the boundary gets a vertical segment at $x_R = L$.
+:::
+ 
+```{=html}
+<div class="hh-viz tc-scan" data-scan-dir="section_scan_range2/E_scan2">
+  <canvas id="tc-scan-plot-2" class="hh-viz-canvas tc-scan-plot" role="img"
+          aria-label="Surface of section (x_R, p_R) for energies from −1.1 to 0"></canvas>
+  <div class="hh-viz-legend" aria-label="Legend">
+    <span><i class="hh-legend-swatch tc-swatch-crossing"></i>crossings</span>
+    <span><i class="hh-legend-line" style="background: #e8ebf0"></i>Section boundary (p<sub>L</sub> = 0)</span>
+  </div>
+  <div class="hh-viz-controls">
+    <div class="hh-poincare-controls">
+      <label for="tc-scan-energy-2">Energy E</label>
+      <input id="tc-scan-energy-2" class="tc-scan-energy" type="range" min="0" max="0" step="1" value="0"
+             aria-label="Energy of the section">
+      <output id="tc-scan-value-2" class="tc-scan-value" for="tc-scan-energy-2">E = –</output>
+    </div>
+    <p class="hh-viz-status tc-scan-status" role="status" aria-live="polite">Loading…</p>
+  </div>
+</div>
+```
+ 
+## Section scan III {.hh-viz-slide}
+ 
+::: {.left-text-box}
+**Positive energy**
+ 
+$E > 0$: without walls the charges would separate; here the walls confine them.
+ 
+$x_R \in (x_L, L]$ for every $E$; $|p_R|$ grows like $\sqrt{2mE}$.
+:::
+ 
+```{=html}
+<div class="hh-viz tc-scan" data-scan-dir="section_scan_range3/E_scan4">
+  <canvas id="tc-scan-plot-3" class="hh-viz-canvas tc-scan-plot" role="img"
+          aria-label="Surface of section (x_R, p_R) for energies from 0.1 to 5000"></canvas>
+  <div class="hh-viz-legend" aria-label="Legend">
+    <span><i class="hh-legend-swatch tc-swatch-crossing"></i>crossings</span>
+    <span><i class="hh-legend-line" style="background: #e8ebf0"></i>Section boundary (p<sub>L</sub> = 0)</span>
+  </div>
+  <div class="hh-viz-controls">
+    <div class="hh-poincare-controls">
+      <label for="tc-scan-energy-3">Energy E</label>
+      <input id="tc-scan-energy-3" class="tc-scan-energy" type="range" min="0" max="0" step="1" value="0"
+             aria-label="Energy of the section">
+      <output id="tc-scan-value-3" class="tc-scan-value" for="tc-scan-energy-3">E = –</output>
+    </div>
+    <p class="hh-viz-status tc-scan-status" role="status" aria-live="polite">Loading…</p>
+  </div>
+</div>
+<script type="module" src="charges-scan-viz.js"></script>
+```
+ 
+ 

@@ -718,6 +718,26 @@ function interactive_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative
               drift=data.drift, seeds=data.seedsets)
 end
 
+
+"""
+    interactive_section_maps(Es, p; kwargs...)
+
+Convenience wrapper: `compute_section_maps` followed by `plot_section_maps`.
+Keyword arguments are passed to whichever function accepts them.
+
+Returns `(; fig, ax, axdrift, slider, energies, secs, drift, seeds)` (as before).
+"""
+function interactive_section_maps(file, plims=nothing, c=0.99, vis=:dark, markersize=3,
+                                  folder=joinpath(FIG_DIR, "section_maps"))
+    data = JLD2.load(file) 
+    plt  = plot_section_maps(data; plims, c, vis, markersize, folder)
+    return (; plt..., energies=data.energies, secs=data.secs,
+              drift=data.drift, seeds=data.seedsets)
+end
+
+
+
+
 """
     observe_trajectory(E, p, seeds=nothing; tint_traj=1_000, tint_bg=500,
                       bg_seeds=nothing, background=true, ...)

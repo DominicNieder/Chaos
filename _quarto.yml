@@ -19,7 +19,9 @@ project:
     - "topics/two_trpapped_pointCharges/hh-energy.js"
     - "topics/two_trpapped_pointCharges/hh-data.js"
     - "topics/two_trpapped_pointCharges/hh-scene.js"
-    - "opics/two_trpapped_pointCharges/section-scan-viz.js"
+    - "topics/two_trpapped_pointCharges/section-scan-viz.js"
+    - "topics/two_trpapped_pointCharges/charges-scan-viz.js"
+    - "topics/two_trpapped_pointCharges/two-charges-viz.js"
     - "vendor/three/**"
     - "data/henon-heiles/presentation/bin/**"
     - "data/henon-heiles/presentation/1trajectory/chaotic_short.json"
@@ -32,8 +34,10 @@ project:
     - "data/henon-heiles/presentation/poincare-map/periodicABC/Cstable.json"
     - "data/henon-heiles/presentation/poincare-map/periodicABC/Cstable5.json"
     - "data/henon-heiles/presentation/poincare-map/periodicABC/unstable.json"
-
     - "data/henon-heiles/presentation/poincare-scan/scan1/**"
+    - "data/two-boxed-charges/presentation/section_scan_range1/E_scan/**"
+    - "data/two-boxed-charges/presentation/section_scan_range2/E_scan2/**"
+    - "data/two-boxed-charges/presentation/section_scan_range3/E_scan4/**"
 website:
   title: "Chaos"
   # page-footer:

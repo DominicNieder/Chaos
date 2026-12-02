@@ -1,5 +1,5 @@
 using Base64, Statistics
-
+using JLD2, JSON
 
 function _write_trajectory_data(path, variable_name, data, format)
     extension = if format === :json
@@ -129,6 +129,92 @@ function save_background_chunks(bg, dir; format = :bin, box = nothing, q = 0.001
                                   format === :bin ? :json : :js)
 end
 
+
+"""
+    save_scan_adaptive(scan_dir; qmax = 65535, pquantile = 0.999, max_per_orbit = 2000)
+ 
+Re-export a section scan saved by `collect_and_save_scan` with ONE BOX PER ENERGY.
+Reads  `scan_dir/section_scan.jld2`  and writes  `scan_dir/background/`:
+ 
+  index.json   { E, files, pairs, qmax, boxes: [{ylo, yhi, plo, phi}, …] }   (one box per file)
+  0000.bin …   one file per energy, little-endian:
+               ntraj::UInt32, (length::UInt32, pairIndex::UInt32) × ntraj,
+               then (x_R, p_R)::UInt16 per point, quantised to that energy's box.
+ 
+Each box is fitted to the crossings of its own energy, so the precision
+(yhi − ylo)/qmax scales with the section.
+ 
+`pquantile` (default 0.999): the p_R range of a box is ±(that quantile of |p_R|);
+points outside (near-collision spikes) are left out. A single spike would otherwise
+stretch the box and put all other points on a few p_R levels. 1.0 keeps every point.
+ 
+`max_per_orbit` (default 2000): keep only the first crossings of each orbit. The
+Coulomb time scale shrinks like |E|^(-3/2), so a fixed tint gives deep energies
+millions of crossings (slow to load and draw). With the first n crossings every
+energy shows the orbits over the same number of returns. `nothing` keeps all.
+"""
+function save_scan_adaptive(scan_dir; qmax = 65535, pquantile = 0.999, max_per_orbit = 2000)
+    data     = load(joinpath(scan_dir, "section_scan.jld2"))
+    energies = data["energies"]
+    sections = data["sections"]           # sections[i][seed] :: Vector{Point2f}
+ 
+    out = joinpath(scan_dir, "background")
+    mkpath(out)
+    nseeds = maximum(length, sections; init = 0)
+    pairs  = ["seed-$k" for k in 1:nseeds]
+    files  = String[]
+    boxes  = Dict{String,Float64}[]
+ 
+    for (i, secs) in enumerate(sections)
+        if max_per_orbit !== nothing
+            secs = [s[1:min(end, max_per_orbit)] for s in secs]
+        end
+        # ── box of this energy ──
+        xs = Float64[q[1] for s in secs for q in s]
+        ps = Float64[q[2] for s in secs for q in s]
+        if isempty(xs)
+            ylo, yhi, plo, phi = 0.0, 1.0, -1.0, 1.0
+        else
+            ylo, yhi = extrema(xs)
+            if pquantile < 1
+                P = quantile(abs.(ps), pquantile)
+                plo, phi = -P, P
+            else
+                plo, phi = extrema(ps)
+            end
+        end
+        # avoid a zero-width box (e.g. a single point)
+        yhi - ylo > 0 || (ylo -= 0.5 * max(abs(ylo), 1e-12); yhi += 0.5 * max(abs(yhi), 1e-12))
+        phi - plo > 0 || (plo -= 0.5 * max(abs(plo), 1e-12); phi += 0.5 * max(abs(phi), 1e-12))
+ 
+        quant(v, lo, hi) = UInt16(clamp(round(Int, (v - lo) / (hi - lo) * qmax), 0, qmax))
+        inside(q) = plo <= q[2] <= phi
+ 
+        # ── trajectories kept at this energy ──
+        kept = [(k, filter(inside, s)) for (k, s) in enumerate(secs)]
+        kept = filter(t -> !isempty(t[2]), kept)
+ 
+        name = lpad(i - 1, 4, '0') * ".bin"
+        open(joinpath(out, name), "w") do io
+            write(io, htol(UInt32(length(kept))))
+            for (k, s) in kept
+                write(io, htol(UInt32(length(s))), htol(UInt32(k - 1)))   # pair index, 0-based
+            end
+            for (_, s) in kept, q in s
+                write(io, htol(quant(q[1], ylo, yhi)), htol(quant(q[2], plo, phi)))
+            end
+        end
+        push!(files, name)
+        push!(boxes, Dict("ylo" => ylo, "yhi" => yhi, "plo" => plo, "phi" => phi))
+    end
+ 
+    open(joinpath(out, "index.json"), "w") do io
+        JSON3.write(io, Dict("E" => collect(Float64, energies), "files" => files,
+                            "pairs" => pairs, "qmax" => qmax, "boxes" => boxes))
+    end
+    @info "wrote $(length(files)) sections with per-energy boxes to $out"
+    return out
+end
 
 """
     save_orbits_json(orbits, path; sigdigits = 8)

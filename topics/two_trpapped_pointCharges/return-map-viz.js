@@ -39,7 +39,8 @@ const SETTINGS = {
     // { periodic: "A" } shows periodic orbit A (ids: SETTINGS.periodic.orbits).
     // Several at once: { periodic: ["A", "C"] }.
     { periodic: "A" },
-    { periodic: "A3" }
+    { periodic: "A3" },
+    { periodic: "unstable" },
   ],
  
   // Periodic orbits from poincare-map/periodicABC/. Each file is either a trajectory

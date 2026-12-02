@@ -27,7 +27,7 @@ const DEL_BOX = 1e-15          # offset between the two boxes that breaks the sy
 number_of_slices = 128
 n1 = 20
 n2 = number_of_slices
-n3 = number_of_slices
+n3 = 20
 n4 = 20
 
 
@@ -84,3 +84,11 @@ section_scan_E_test = collect_and_save_scan("E_scan", [-0.33,-0.32], dir="sectio
 section_scan_E = collect_and_save_scan("E_scan", E_scan, dir="section_scan_range1")
 section_scan_E2 = collect_and_save_scan("E_scan2", E_scan2, dir="section_scan_range2")
 section_scan_E4 = collect_and_save_scan("E_scan4", E_scan4, dir="section_scan_range3")
+
+
+# ── re-export the three scans ──
+data_dir = joinpath(@__DIR__, "../../data/two-boxed-charges/presentation/")
+for (dir, name) in [("section_scan_range1", "E_scan"),
+                    ("section_scan_range2", "E_scan2")] # ,("section_scan_range3", "E_scan4")
+    save_scan_adaptive(joinpath(data_dir, dir, name))
+end
