@@ -1,7 +1,7 @@
 include("two_electron_boxed_apply_monodromy.jl")
 include("analysis.jl")
-
-BLAS.set_num_threads(1)          # your linear algebra is 2x2; BLAS threads only compete
+include("save_data.jl")
+BLAS.set_num_threads(1)         
 
 
 # ============================================================================================
@@ -34,36 +34,38 @@ p =(;C=-1, m1=1.0, m2=1.0, L1=1.0, L2=1.0, del= DEL_BOX)
 
 E = -0.6
 
-sec = section_map(E, p; nx=3, np=3, tint=20_000, plims=nothing, vis=:dark, set_pmin=nothing, set_pmax=nothing, set_xmin=nothing, set_xmax=nothing, parallel=false, show_progress=true)
-display(sec.seed.f)
-display(sec.sec.f)
+v_sticky = [1.0000000049996682, 0.3743694578178686]
+v_non_sticky = [0.12,0.0]
+
+u_sticky = lift(v_sticky, E, p)
+u_non_sticky = lift(v_non_sticky, E, p)
+
+phi_sticky = get_traj_and_map(u_sticky, 10000; dt=nothing,
+    p=p,cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL)
+
+phi_non_sticky = get_traj_and_map(u_non_sticky, 10000; dt=nothing,
+    p=p, cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL)
 
 
-traj_seeds1     = [[0.09, -1.45], [0.285,0.56],[0.36,0.6], [0.432,0.65],[0.9995,0.6725], [0.318, 0.53]] # sample_grid(E, p; nx=2, np=3)
-traj_obs1  = observe_trajectory(E, p, traj_seeds1; tint_traj=1000, tint_bg=2000,
+
+
+traj_obs150  = observe_trajectory(E, p, [u_sticky, u_non_sticky]; tint_traj=100000, tint_bg=2000,
                             bg_seeds=nothing, parallel=false, show_progress=true,
-                            background=true, bg_nx=5, bg_np=8, size=(1300, 900), viz=:dark)
+                            background=true, bg_nx=8, bg_np=3, size=(1300, 900), viz=:dark)
 
 
-display(traj_obs1.fig)
+bg = traj_obs150.background_points
+# The plot helper flattens all seed sections; the binary format stores rows as groups.
+bg_data = DataFrame(E = [E], pair = ["all"],
+                    y = [getindex.(bg, 1)], py = [getindex.(bg, 2)])
+
+const sticky_traj_dir = joinpath(DATA_DIR, "sticky_traj/")
 
 
 
-porbit = find_periodic_orbits(E, p; nmax=23, nx=5, np=5, tmax=100_000.0,
-                              dup_tol=1e-7, verbose=false, show_progress=true)
-
-
-                
-traj_seeds = [Float64[y, py] for orbit in eachrow(porbit)
-              for (y, py) in zip(orbit.sec_y, orbit.sec_py)]
-traj_obs  = observe_trajectory(E, p, traj_seeds; tint_traj=1000, tint_bg=2000,
-                            bg_seeds=nothing, parallel=false, show_progress=true,
-                            background=true, bg_nx=5, bg_np=8, size=(1300, 900), viz=:dark)
-
-push!(traj_seeds1, traj_seeds[161])
-
-
-display(traj_obs.fig)
+save_trajectory_data(phi_sticky, joinpath(sticky_traj_dir, "sticky.json"); format=:json)
+save_trajectory_data(phi_non_sticky, joinpath(sticky_traj_dir, "non_sticky.json"); format=:json)
+save_background_chunks(bg_data, joinpath(sticky_traj_dir, "background"); format = :bin, box = nothing)
 
 
 

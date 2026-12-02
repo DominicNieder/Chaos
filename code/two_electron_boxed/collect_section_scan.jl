@@ -1,6 +1,6 @@
 include("two_electron_boxed_apply_monodromy.jl")
 include("analysis.jl")
-
+include("save_data.jl")
 BLAS.set_num_threads(1)          # your linear algebra is 2x2; BLAS threads only compete
 
 
@@ -8,15 +8,7 @@ BLAS.set_num_threads(1)          # your linear algebra is 2x2; BLAS threads only
 #                       Save and data directories
 # ============================================================================================
 
-const DATA_DIR   = joinpath(@__DIR__, "../../data/two-boxed-charges/pSec/")
-
-const INTERVALL1 = joinpath(DATA_DIR, "-infinityto-1/")
-const INTERVALL2 = joinpath(DATA_DIR, "-1to0/")
-const INTERVALL3 = joinpath(DATA_DIR, "0to+infinity/")
-
-mkpath(INTERVALL1)
-mkpath(INTERVALL2)
-mkpath(INTERVALL3)
+const DATA_DIR   = joinpath(@__DIR__, "../../data/two-boxed-charges/presentation/")
 
 # ============================================================================================
 #                       constants for precission of the simulations
@@ -31,48 +23,64 @@ const DEL_BOX = 1e-15          # offset between the two boxes that breaks the sy
 
 
 
-nx, np = 6, 10 
-
-p =(;C=-1, m1=1.0, m2=1.0, L1=1.0, L2=1.0, del= DEL_BOX)
 
 number_of_slices = 128
-
-n1 = number_of_slices
+n1 = 20
 n2 = number_of_slices
 n3 = number_of_slices
-n4 = number_of_slices
-
-tinit = 2000
-
-E_scan1 = collect(range(-5000, -1.0, length=n1))
-E_scan2 = collect(range(-2, -0.3, length=n2))
-E_scan3 = collect(range(-0.3, 2, length=n3))
-E_scan4 = collect(range(2, 5_000, length=n4))
-
-scan_dir = joinpath(FIG_DIR, "section_maps/scanAll2")
-mkpath(scan_dir)
-
-energy_ranges = (E_scan3, E_scan4)  
-E_scan = vcat(energy_ranges...)
-
-# Simulate all four ranges in one sequence so the data and video share one slider.
-sec_scan = interactive_section_maps(E_scan, p; nx=nx, np=np, tint=tinit, seeds=:relative,
-                                    plims=nothing, c=0.999, vis=:dark,
-                                    markersize=3, parallel=false, show_progress=true,
-                                    folder=scan_dir, drift_on=false)
+n4 = 20
 
 
-# display(sec_scan.fig)
+E_scan = collect(range(-5000, -1.0, length=n1))
+E_scan2 = collect(range(-1.1, 0.0, length=n2))
+E_scan4 = collect(range(0.1, 5000.0, length=n4))
 
-# scan_data = joinpath(scan_dir, "section_scan.jld2")
-# jldsave(scan_data; energies=sec_scan.energies, energy_ranges, parameters=p,
-#         seeds=sec_scan.seeds, sections=sec_scan.secs, drift=sec_scan.drift,
-#         settings=(; nx, np, tint=tinit, seeds=:relative, c=0.999,
-#                   plims=nothing, vis=:dark, markersize=3, drift_on=false))
-# @info "Saved section-map scan data" scan_data
+function collect_and_save_scan(name, energies; dir="section_scan",nx=12, np = 12,)
+    scan_dir = joinpath(DATA_DIR, dir, name)
+    mkpath(scan_dir)
+    tinit = 2000
+     
 
-# scan_video = joinpath(scan_dir, "section_scan.mp4")
-# record(sec_scan.fig, scan_video, eachindex(sec_scan.energies); framerate=10) do i
-#     set_close_to!(sec_scan.slider, i)
-# end
-# @info "Saved section-map scan video" scan_video
+    p =(;C=-1, m1=1.0, m2=1.0, L1=1.0, L2=1.0, del= DEL_BOX)
+
+
+    scan = compute_section_maps(
+        energies, p; nx, np, tint=tinit, seeds=:relative,
+        parallel=false, show_progress=true, drift_on=true,
+    )
+
+
+    background = DataFrame(
+        E=Float64[],
+        pair=String[],
+        y=Vector{Float32}[],
+        py=Vector{Float32}[],
+    )
+    for (i, energy) in enumerate(scan.energies)
+        for (seed_index, points) in enumerate(scan.secs[i])
+            isempty(points) && continue
+            push!(background, (
+                energy, "seed-$seed_index",
+                getindex.(points, 1), getindex.(points, 2),
+            ))
+        end
+    end
+
+    save_background_chunks(
+        background, joinpath(scan_dir, "background"); format=:bin, box=nothing,
+    )
+    jldsave(
+        joinpath(scan_dir, "section_scan.jld2");
+        energies=scan.energies,
+        parameters=p,
+        seeds=scan.seedsets,
+        sections=scan.secs,
+        drift=scan.drift,
+    )
+    return scan
+end
+section_scan_E_test = collect_and_save_scan("E_scan", [-0.33,-0.32], dir="section_scan_test2", nx=3, np=3)
+
+section_scan_E = collect_and_save_scan("E_scan", E_scan, dir="section_scan_range1")
+section_scan_E2 = collect_and_save_scan("E_scan2", E_scan2, dir="section_scan_range2")
+section_scan_E4 = collect_and_save_scan("E_scan4", E_scan4, dir="section_scan_range3")

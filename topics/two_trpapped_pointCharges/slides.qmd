@@ -453,15 +453,17 @@ $j$ the number of crossings
 
 ## Monodromy Matrix {.hh-viz-slide}
 
-::: {.text-box style="font-size: 0.75em"}
-**Monodromy** – 'once-around map', $u$ on a periodic orbit with period $T_p$
+::: {.left-text-box}
+**Monodromy** – 'once-around map'
+
+$u$ on a periodic orbit $\Phi(T_p,u)=u$ with period $T_p$
 
 $M := d\Phi(T_p, u) \in \mathbb{R}^{4\times4}$, $\quad \delta u(T_p) = M\,\delta u(0)$
 
-Numerically, column by column ($e_j \in \{e_{p_x}, e_{p_y}, e_x, e_y\}$):
+Numerically, column by column $e_j \in \{e_{p_x}, e_{p_y}, e_x, e_y\}$:
 $$M_{\cdot j} \approx \frac{\Phi(T_p, u + \delta e_j) - \Phi(T_p, u)}{\delta}$$
 
-**Symplectic:** $M^\top J M = J$, $\; J = \begin{pmatrix} 0 & -I \\ I & 0 \end{pmatrix}$ $\;\Rightarrow\; \det M = 1$
+**Symplectic:**
 
 - eigenvalues in quadruples: $\lambda,\ 1/\lambda,\ \bar\lambda,\ 1/\bar\lambda$
 - flow direction + energy conservation: $\lambda_{1,2} = 1$
@@ -512,104 +514,177 @@ Background: trajectories started between A, B and C.
 ---
 
 
+## Two confined point charges {.hh-viz-slide}
+ 
+::: {.left-text-box}
+**Hamiltonian**
+
+$$\begin{align}H = \frac{p_L^2}{2 m_1} &+ \frac{p_R^2}{2 m_2}\\ +& U_{int}(|x_R - x_L|) \end{align}$$
 
 
-
----
-
-### Model
+**The model**
 
 
-<iframe id="two-charge-model" src="about:blank" title="Two trapped point charges model" width="100%" height="700" style="border: 0;" loading="lazy"></iframe>
-<script>
-  const modelFrame = document.getElementById("two-charge-model");
-  const inSlides = window.location.pathname.endsWith("/slides-revealjs.html");
-  const modelPath = window.location.pathname.includes("/topics/two_trpapped_pointCharges/")
-    ? "model.html"
-    : "topics/two_trpapped_pointCharges/model.html";
-  if (inSlides) {
-    modelFrame.style.height = "65vh";
-  }
-  modelFrame.src = new URL(`${modelPath}${inSlides ? "?slide-embed" : ""}`, window.location.href).href;
-</script>
+$$U_{int}(r) = \frac{C}{r}, \qquad r = |x_2 - x_1|$$
+ 
+- $C = -1$ *attractive* case
+- *reflecting* walls at $x=\pm L, 0$
+- $m_1 = m_2 = m = 1$
 
----
+**Units**
 
-### Model {#model-focus}
+Energy $E$ in $[C/L]$
 
+length $x$ in $[L]$
+
+time $t$ in $\left[\sqrt{m L^3 / |C|}\,\right]$
+
+:::
+ 
+```{=html}
+<!-- Figure: drawn by the <script> at the end of this block.
+     All figure labels: LABELS at the top of that script. -->
+<div class="hh-viz" id="tc-viz">
+  <div class="tc-figure">
+    <svg class="tc-svg" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="Two charges in one-dimensional boxes"></svg>
+  </div>
+  <div class="hh-viz-legend" aria-label="Legend">
+    <span><i class="hh-legend-swatch tc-swatch-neg"></i>negative charge, <i>x</i><sub>L</sub></span>
+    <span><i class="hh-legend-swatch tc-swatch-pos"></i>positive charge, <i>x</i><sub>R</sub></span>
+  </div>
+</div>
 <style>
-.reveal .slides #model-focus ~ .fragment.focus-line {
-  font-size: 0.75em;
-  margin: 0.25em 0;
-  opacity: 0.4 !important;
-  visibility: visible !important;
-  transform: none !important;
+/* ---- Two confined point charges ------------------------------------------------- */
+/* Legend below the title (the title is long), figure below the legend,
+   right of the text box (left-text-box is 34 % wide). */
+.reveal #tc-viz .hh-viz-legend { top: 100px; }
+.reveal .tc-figure {
+  position: absolute;
+  top: 160px; bottom: 50px;
+  left: 37%; right: 30px;
 }
-
-.reveal .slides #model-focus ~ .fragment.focus-line:first-of-type:not(.visible) {
-  opacity: 1 !important;
-}
-
-.reveal .slides #model-focus ~ .fragment.focus-line.current-fragment {
-  opacity: 1 !important;
-}
+.reveal .tc-figure svg { display: block; width: 100%; height: 100%; }
+ 
+/* Colours (same palette as the Hénon–Heiles slides) */
+.reveal .tc-svg .tc-axis  { stroke: #c9d3e3; stroke-width: 2; }
+.reveal .tc-svg .tc-tick  { stroke: #c9d3e3; stroke-width: 1.5; }
+.reveal .tc-svg .tc-wall  { stroke: #e8ebf0; stroke-width: 5; stroke-linecap: round; }
+.reveal .tc-svg .tc-guide { stroke: #c9d3e3; stroke-width: 1.5; stroke-dasharray: 6 6; opacity: 0.7; }
+.reveal .tc-svg .tc-lens  { fill: rgba(255, 255, 255, 0.04); stroke: #e8ebf0; stroke-width: 3; }
+.reveal .tc-svg .tc-neg   { fill: #3f86c6; stroke: #d9edff; stroke-width: 2; }
+.reveal .tc-svg .tc-pos   { fill: #e07a7a; stroke: #ffe0e0; stroke-width: 2; }
+.reveal .tc-svg .tc-sign  { fill: #0a0c10; font-size: 24px; font-weight: 700;
+                            text-anchor: middle; dominant-baseline: middle; }
+.reveal .tc-svg .tc-label { fill: #e8ebf0; font-size: 24px; text-anchor: middle; }
+.reveal .tc-svg .tc-small { fill: #c9d3e3; font-size: 20px; text-anchor: middle; }
+.reveal .tc-svg .tc-axis-name { font-style: italic; text-anchor: start; }
+.reveal .tc-svg .tc-arrow { fill: none; stroke: #e8ebf0; stroke-width: 2;
+                            stroke-linecap: round; stroke-linejoin: round; }
+/* Legend swatches */
+.reveal .tc-swatch-neg { background: #3f86c6; }
+.reveal .tc-swatch-pos { background: #e07a7a; }
 </style>
-
-::: {.fragment .focus-line}
-$$
-\begin{aligned}
-H(x) &= T(p_L)+T(p_R) \\
-     &\quad + U_{int}(q_L,q_R)+U_{\mathcal{B}}(q_L,q_R)
-\end{aligned}
-$$
-:::
-
-::: {.fragment .focus-line}
-$$T(p_i)=\frac{p^2}{2m_i} \geq 0$$
-:::
-
-::: {.fragment .focus-line}
-$$U_{int}(q_L,q_R) = \frac{C}{|q_L-q_R|}$$
-:::
-
-::: {.fragment .focus-line}
-$$
-U_{\mathcal{B}}(q_L,q_R)=
-\begin{cases}
-0 & \text{for } (q_L,q_R) \in \mathcal{B} \\
-\infty & \text{else}
-\end{cases}
-$$
-:::
-
-::: {.fragment .focus-line}
-Reflecting boundary:
-$$x \in \mathcal{S} = \mathbb{R}^{2d} \cap \mathcal{B}$$
-:::
-
+<script type="module">
+// Figure script for the slide "Two confined point charges".
+// Draws the boxes with the two charges into <svg class="tc-svg">.
+// Edit LABELS (texts) and SETTINGS (numbers) below — nothing else needs changing.
+// Colours and line widths: the <style> block above (classes tc-…).
+ 
+// ---- 1. Labels ---------------------------------------------------------------------
+// Plain text / Unicode.
+const LABELS = {
+  // Main axis
+  wallOuterLeft:  "−L ",
+  origin:         "0",
+  wallOuterRight: "+L ",
+  xAxis:          "x",
+  // Magnified inset around x = 0
+  insetWallLeft:  "δ/2",
+  insetOrigin:    "0",
+  insetWallRight: "∂ℬ(1R) = +δ/2",
+  insetNote:      "δ/L = 10⁻⁸",
+  insetGap:       "δ",
+};
+ 
+// ---- 2. Numbers --------------------------------------------------------------------
+const SETTINGS = {
+  // Charge positions, as a fraction of L (−1 = left wall, 0 = centre, +1 = right wall)
+  negativeAt: -0.04,
+  positiveAt: 0.53,
+};
+ 
+// ---- 3. Drawing (no need to edit below) --------------------------------------------
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.querySelector("#tc-viz .tc-svg");
+ 
+function add(parent, tag, attrs = {}, text) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+ 
+function charge(parent, cx, cy, sign) {
+  add(parent, "circle", { class: sign < 0 ? "tc-neg" : "tc-pos", cx, cy, r: 14 });
+  add(parent, "text", { class: "tc-sign", x: cx, y: cy + 1 }, sign < 0 ? "−" : "+");
+}
+ 
+// External tangent lines between two circles (guides from the magnifier to the inset).
+function tangents(a, b) {
+  const dx = b.cx - a.cx, dy = b.cy - a.cy, d = Math.hypot(dx, dy);
+  const th = Math.atan2(dy, dx), al = Math.acos((a.r - b.r) / d);
+  return [th + al, th - al].map(phi => ({
+    x1: a.cx + a.r * Math.cos(phi), y1: a.cy + a.r * Math.sin(phi),
+    x2: b.cx + b.r * Math.cos(phi), y2: b.cy + b.r * Math.sin(phi),
+  }));
+}
+ 
+// Main axis with the outer walls and the walls at x = 0 (viewBox 900 × 600)
+const ax = { y: 200, x0: 450, L: 340 };
+const X = f => ax.x0 + f * ax.L;
+const lens = { cx: ax.x0, cy: ax.y, r: 46 };
+const inset = { cx: 270, cy: 410, r: 110 };
+ 
+add(svg, "line", { class: "tc-axis", x1: X(-1) - 40, y1: ax.y, x2: X(1) + 50, y2: ax.y });
+for (const f of [-1, 0, 1]) {
+  add(svg, "line", { class: "tc-wall", x1: X(f), y1: ax.y - 36, x2: X(f), y2: ax.y + 36 });
+}
+add(svg, "text", { class: "tc-label", x: X(-1), y: ax.y + 66 }, LABELS.wallOuterLeft);
+add(svg, "text", { class: "tc-label", x: X(0), y: ax.y + 66 }, LABELS.origin);
+add(svg, "text", { class: "tc-label", x: X(1), y: ax.y + 66 }, LABELS.wallOuterRight);
+add(svg, "text", { class: "tc-label tc-axis-name", x: X(1) + 62, y: ax.y + 7 }, LABELS.xAxis);
+charge(svg, X(SETTINGS.negativeAt), ax.y, -1);
+charge(svg, X(SETTINGS.positiveAt), ax.y, +1);
+ 
+// Magnifier and inset
+for (const t of tangents(lens, inset)) add(svg, "line", { class: "tc-guide", ...t });
+add(svg, "circle", { class: "tc-lens", ...lens });
+add(svg, "circle", { class: "tc-lens", ...inset });
+ 
+const w = 44;  // half distance of the inner walls in the inset
+add(svg, "line", { class: "tc-axis", x1: inset.cx - 95, y1: inset.cy, x2: inset.cx + 95, y2: inset.cy });
+add(svg, "line", { class: "tc-wall", x1: inset.cx - w, y1: inset.cy - 40, x2: inset.cx - w, y2: inset.cy + 40 });
+add(svg, "line", { class: "tc-wall", x1: inset.cx + w, y1: inset.cy - 40, x2: inset.cx + w, y2: inset.cy + 40 });
+add(svg, "line", { class: "tc-tick", x1: inset.cx, y1: inset.cy - 12, x2: inset.cx, y2: inset.cy + 12 });
+add(svg, "text", { class: "tc-small", x: inset.cx, y: inset.cy + 36 }, LABELS.insetOrigin);
+charge(svg, inset.cx - w - 16, inset.cy, -1);
+// add(svg, "text", { class: "tc-small", x: inset.cx - 10, y: inset.cy + inset.r + 32, "text-anchor": "end" }, LABELS.insetWallLeft);
+// add(svg, "text", { class: "tc-small", x: inset.cx + 10, y: inset.cy + inset.r + 32, "text-anchor": "start" }, LABELS.insetWallRight);
+// add(svg, "text", { class: "tc-small", x: inset.cx, y: inset.cy + inset.r + 62 }, LABELS.insetNote);
+// Gap arrow  ←δ→  between the inner walls in the inset
+const ay = inset.cy - 26;          // height of the arrow (smaller = higher)
+const a1 = inset.cx - w + 5, a2 = inset.cx + w - 5, h = 6;   // ends and arrowhead size
+add(svg, "line", { class: "tc-arrow", x1: a1, y1: ay, x2: a2, y2: ay });
+add(svg, "path", { class: "tc-arrow", d: `M${a1 + 10},${ay - h} L${a1},${ay} L${a1 + 10},${ay + h}` });
+add(svg, "path", { class: "tc-arrow", d: `M${a2 - 10},${ay - h} L${a2},${ay} L${a2 - 10},${ay + h}` });
+add(svg, "text", { class: "tc-small", x: inset.cx, y: ay - 10 }, LABELS.insetGap);
+</script>
+```
+ 
+ 
 ---
 
 
-### Periodic trajectories
-
-A trajectory is $\Phi(t,x)$ solves $\dot{x}=f(x)$: 
-
-- periodic trajectory is if there is a period $T$, $\Phi(T,x)=x$ 
-
-Use *surface of section* to find periodic orbits
-
----
-
-### Surface of section 
-
-$\mathcal{S}$ is a $(2d-1)$ dimensional surface, (constrained by Energy $E$)
-
-define a $(2d-1)$-surface in phase space $\Sigma \subset \mathcal{S}$
-
-$H(x)=E \Rightarrow p_L(E,p_R, q_L,q_R) $ 
-
-$$\begin{align*}H(x)= T(p_L)+T(p_R) + U(q_L,q_R)&=E \\
-T(p_R) + U(q_L,q_R) &\leq E \\
-T(p_R) + U(\partial \mathcal{B}_{L2}, q_R) \leq E\end{align*}$$
-
-$\Sigma = \{(p_R, q_R) | \Phi(t,x(v))=(p_L,p_R, \partial \mathcal{B}_{L2}, x_R) \}$
+## Section Scan {.hh-viz-slide}

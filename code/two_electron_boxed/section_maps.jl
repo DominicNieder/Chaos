@@ -540,15 +540,12 @@ function compute_section(E, p, seeds; tint=1_000, drift_on=true,
 
     return secs, drift
 end
-
 """
-    interactive_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative,
-                             plims=nothing, c=0.99, follow_limits=true, vis=:dark,
-                             markersize=3, parallel=true, show_progress=true,
-                             folder=joinpath(FIG_DIR, "section_maps"))
+    compute_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative,
+                         parallel=true, show_progress=true, drift_on=true)
 
-Computes the surface of section for every energy in `Es` (model units) and shows
-them in one GLMakie window with an energy slider. No periodic-orbit search.
+Computes the surface of section for every energy in `Es` (model units).
+No plotting, no periodic-orbit search.
 
 `seeds`:
   - `:relative` (default) — `relative_seeds`, same relative position at each E,
@@ -556,21 +553,11 @@ them in one GLMakie window with an energy slider. No periodic-orbit search.
   - `:random`             — `sample_grid` (re-randomised at each E)
   - a vector of `[x₂, p₂]` — fixed absolute seeds, skipped where inaccessible
 
-Controls: slider, ←/→ step through energies, `s` saves the current frame to `folder`.
-Right panel: max relative energy drift vs E (worst seed), with the current E marked.
-With `plims=nothing`, the x₂ axis follows the current energy's section data.
-For negative energies, the p₂ range uses `±ε(E, p.m2, c)`; for nonnegative
-energies it uses the momentum at the far box corners, where the interaction
-potential is evaluated at `(box1[2], box2[2])`. Set `plims=(pmin, pmax)` to use
-fixed p₂ limits instead.
-
-Returns `(; fig, ax, axdrift, slider, energies, secs, drift, seeds)`.
+Returns `(; p, energies, secs, drift, maxdrift, bounds, nkept, seedsets, nslots)`,
+which can be passed to `plot_section_maps`.
 """
-function interactive_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative,
-                                  plims=nothing, c=0.99, vis=:dark,
-                                  markersize=3, parallel=true, show_progress=true,
-                                  folder=joinpath(FIG_DIR, "section_maps"), drift_on=true)
-    set_style!(vis)
+function compute_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative,
+                              parallel=true, show_progress=true, drift_on=true)
     energies = collect(float.(Es))
     nE = length(energies)
 
@@ -587,7 +574,8 @@ function interactive_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative
 
     function work(i)
         section_data, energy_drift = compute_section(energies[i], p, seedsets[i];
-                                                     tint, drift_on)
+                                                    tint, drift_on,
+                                                    parallel=false, show_progress=false)
         secs[i] = section_data
         drift_on && (drift[i] = energy_drift)
     end
@@ -609,6 +597,34 @@ function interactive_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative
         fill(NaN, nE)
     nkept    = [count(!isempty, s) for s in secs]
 
+    return (; p, energies, secs, drift, maxdrift, bounds, nkept, seedsets, nslots)
+end
+
+
+"""
+    plot_section_maps(data; plims=nothing, c=0.99, vis=:dark, markersize=3,
+                      folder=joinpath(FIG_DIR, "section_maps"))
+
+Shows the output of `compute_section_maps` in one GLMakie window with an
+energy slider. The drift panel appears if drift was computed.
+
+Controls: slider, ←/→ step through energies, `s` saves the current frame to `folder`.
+Right panel: max relative energy drift vs E (worst seed), with the current E marked.
+The x₂ axis follows the current energy's section data.
+With `plims=nothing`: for negative energies the p₂ range uses `±ε(E, p.m2, c)`;
+for nonnegative energies it uses the momentum at the far box corners, where the
+interaction potential is evaluated at `(box1[2], box2[2])`. Set
+`plims=(pmin, pmax)` to use fixed p₂ limits instead.
+
+Returns `(; fig, ax, axdrift, slider)`.
+"""
+function plot_section_maps(data; plims=nothing, c=0.99, vis=:dark, markersize=3,
+                           folder=joinpath(FIG_DIR, "section_maps"))
+    (; p, energies, secs, drift, maxdrift, bounds, nkept, seedsets, nslots) = data
+    drift_on = drift !== nothing
+    nE = length(energies)
+    set_style!(vis)
+
     # ── figure ──
     fig    = Figure(size=(1300, 900))
     slider = Slider(drift_on ? fig[2, 1:2] : fig[2, 1],
@@ -621,8 +637,8 @@ function interactive_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative
     axdrift = nothing
     if drift_on
         axdrift = Axis(fig[1, 2], xlabel=L"E",
-                   ylabel=L"\max_t |E(t)-E|/|E|",
-                   yscale=log10, title="Energy drift")
+                       ylabel=L"\max_t |E(t)-E|/|E|",
+                       yscale=log10, title="Energy drift")
         good = .!isnan.(maxdrift)
         any(good) && scatterlines!(axdrift, energies[good], maxdrift[good];
                                    color=INK, markersize=4)
@@ -679,15 +695,35 @@ function interactive_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative
         end
     end
 
-    display(fig)
-
-    return (; fig, ax, axdrift, slider, energies, secs, drift, seeds=seedsets)
+    return (; fig, ax, axdrift, slider)
 end
 
 
 """
+    interactive_section_maps(Es, p; kwargs...)
+
+Convenience wrapper: `compute_section_maps` followed by `plot_section_maps`.
+Keyword arguments are passed to whichever function accepts them.
+
+Returns `(; fig, ax, axdrift, slider, energies, secs, drift, seeds)` (as before).
+"""
+function interactive_section_maps(Es, p; nx=5, np=5, tint=1_000, seeds=:relative,
+                                  parallel=true, show_progress=true, drift_on=true,
+                                  plims=nothing, c=0.99, vis=:dark, markersize=3,
+                                  folder=joinpath(FIG_DIR, "section_maps"))
+    data = compute_section_maps(Es, p; nx, np, tint, seeds, parallel,
+                                show_progress, drift_on)
+    plt  = plot_section_maps(data; plims, c, vis, markersize, folder)
+    return (; plt..., energies=data.energies, secs=data.secs,
+              drift=data.drift, seeds=data.seedsets)
+end
+
+"""
     observe_trajectory(E, p, seeds=nothing; tint_traj=1_000, tint_bg=500,
                       bg_seeds=nothing, background=true, ...)
+    ...
+    return (; fig=f, ax_sec, ax_conf, trajectory_slider, progress_slider,
+        trajectories=results, background_points)
 
 Show trajectories in configuration space and on the surface of section.
 Use the trajectory slider to choose a seed and the progress slider to follow
@@ -838,3 +874,5 @@ function observe_trajectory(E, p, seeds=nothing; tint_traj=500, tint_bg=1_000,
     return (; fig=f, ax_sec, ax_conf, trajectory_slider, progress_slider,
             trajectories=results, background_points)
 end
+
+
