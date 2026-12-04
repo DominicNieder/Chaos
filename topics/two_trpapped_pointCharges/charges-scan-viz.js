@@ -12,10 +12,10 @@
 // Controls: scroll = next/previous E (Shift: ×10) · Ctrl + scroll = zoom ·
 //           drag = pan · double-click = reset view · [ / ] = previous/next E.
 // =====================================================================================
-
+ 
 import { drawSectionMapAxes } from "./axis-indicator.js";
 import { clamp, insetsFor, onSlide, registerSlideKey, revealScale, whenReveal } from "./hh-scene.js";
-
+ 
 // ---- 1. Settings ---------------------------------------------------------------------
 const SETTINGS = {
   pointSize: 1.2,                                  // CSS px of the slide
@@ -44,19 +44,19 @@ const SETTINGS = {
     labelFont: "14px sans-serif",
   },
 };
-
+ 
 // Model parameters (as in the Julia run: p = (; C = -1, m1 = 1, m2 = 1, L1 = 1, L2 = 1, del)).
 // The boundary below is written for the attractive case C < 0.
 const MODEL = { C: -1, m2: 1, L: 1, delta: 1e-15 };
-
+ 
 const dataBase = new URL("../../data/two-boxed-charges/presentation/", import.meta.url);
-
+ 
 // ---- 2. Physics of the section ---------------------------------------------------------
 const X1 = MODEL.delta / 2;                       // section wall ∂ℬ(1R) = +δ/2
 const WALL = MODEL.L + MODEL.delta / 2;           // outer wall ∂ℬ(2R) = L + δ/2
 const U = x2 => MODEL.C / Math.abs(x2 - X1);      // interaction energy on the section
 const p2Of = (x2, E) => Math.sqrt(Math.max(0, 2 * MODEL.m2 * (E - U(x2))));
-
+ 
 /**
  * Same as uc(c) in section_maps.jl: the root u of 2/π (atan u + u/(1+u²)) = c.
  * The frame p_R ∈ ±u_c · √(2m|E|) (with x_R ∈ [x_L, x_L + |C|/|E|]) then holds the same
@@ -72,12 +72,12 @@ function uc(c) {
   }
   return (low + high) / 2;
 }
-
+ 
 /** Largest reachable x_R: the turning point x_L + |C|/|E| (E < 0), else the outer wall. */
 function xMaxOf(E) {
   return E < 0 ? Math.min(WALL, X1 + MODEL.C / E) : WALL;
 }
-
+ 
 /**
  * Boundary p_L = 0 as a polyline of { y: x_R, py: p_R }, sampled along p_R:
  *   x_R − x_L = |C| / (p_R²/2m − E),  capped at the outer wall x_R = L.
@@ -97,7 +97,7 @@ function sectionBoundary(E, pLimit) {
   ps.sort((a, b) => b - a);                           // from +pLimit down to −pLimit
   return ps.map(p => ({ y: xOf(p), py: p }));
 }
-
+ 
 // ---- 3. Helpers (grid, canvas) ------------------------------------------------------------
 function nearest(values, x) {
   let low = 0;
@@ -109,21 +109,21 @@ function nearest(values, x) {
   }
   return Math.abs(values[low] - x) <= Math.abs(values[high] - x) ? low : high;
 }
-
+ 
 function niceStep(minimum) {
   const magnitude = 10 ** Math.floor(Math.log10(minimum));
   return [1, 2, 5, 10].map(f => f * magnitude).find(step => step >= minimum * (1 - 1e-9));
 }
-
+ 
 function formatTick(value, step) {
   const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
   return (Math.abs(value) < step * 1e-6 ? 0 : value).toFixed(digits).replace("-", "−");
 }
-
+ 
 function formatEnergy(E) {
   return Number(E.toPrecision(5)).toString().replace("-", "−");
 }
-
+ 
 function drawGrid(context, rect, { sx, sy, scale, toY, toPy }) {
   const g = SETTINGS.grid;
   const major = niceStep(g.majorPx / scale);
@@ -134,7 +134,7 @@ function drawGrid(context, rect, { sx, sy, scale, toY, toPy }) {
   const isMultiple = (v, step) => Math.abs(v / step - Math.round(v / step)) < 1e-6;
   const alphaFor = v => (Math.abs(v) < minor * 1e-6 ? g.axisAlpha
     : isMultiple(v, major) ? g.majorAlpha : g.minorAlpha * minorFade);
-
+ 
   context.save();
   context.beginPath();
   context.rect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
@@ -173,7 +173,7 @@ function drawGrid(context, rect, { sx, sy, scale, toY, toPy }) {
   }
   context.restore();
 }
-
+ 
 function prepareCanvas(canvas) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -190,14 +190,16 @@ function prepareCanvas(canvas) {
   context.clearRect(0, 0, width, height);
   return { context, width, height };
 }
-
+ 
 // ---- 4. Loading (the only place that knows the file format) --------------------------------
 // background/index.json: { E: [...], files: [...], pairs: [...], qmax,
 //                           boxes: [{ylo, yhi, plo, phi}, …] }   one box per energy
 //                           (save_scan_adaptive.jl); older exports: one  box  for all.
 // background/kkkk.bin, little-endian:
-//   ntraj::UInt32, (length::UInt32, pairIndex::UInt32) × ntraj, then (x_R, p_R)::UInt16 per point,
-//   quantised to the box of energy k: x_R = ylo + (yhi − ylo) · q / qmax.
+//   ntraj::UInt32, (length::UInt32, pairIndex::UInt32) × ntraj, then per point either
+//   (x_R, p_R)::Float32           if index.json has  encoding: "float32"  (exact), or
+//   (x_R, p_R)::UInt16            otherwise, quantised to the box of energy k:
+//                                 x_R = ylo + (yhi − ylo) · q / qmax.
 class SectionCache {
   constructor(index, base) {
     this.index = index;
@@ -205,22 +207,25 @@ class SectionCache {
     this.promises = new Map();
     this.ready = new Map();
   }
-
+ 
   async load(k) {
     const name = this.index.files[k];
     const response = await fetch(new URL(name, this.base));
     if (!response.ok) throw new Error(`Could not load background/${name} (${response.status}).`);
     return this.decode(await response.arrayBuffer(), k);
   }
-
+ 
   decode(buffer, k) {
     const view = new DataView(buffer);
     const count = view.getUint32(0, true);
     const box = this.index.boxes?.[k] ?? this.index.box;
     if (!box) throw new Error("index.json has neither boxes nor box.");
     const { ylo, yhi, plo, phi } = box;
-    const sy = (yhi - ylo) / this.index.qmax;
-    const sp = (phi - plo) / this.index.qmax;
+    // "float32": exact points (8 bytes); otherwise UInt16 quantised to the box (4 bytes).
+    const exact = this.index.encoding === "float32";
+    const bytes = exact ? 8 : 4;
+    const sy = exact ? 0 : (yhi - ylo) / this.index.qmax;
+    const sp = exact ? 0 : (phi - plo) / this.index.qmax;
     let offset = 4 + 8 * count;
     const lengths = Array.from({ length: count }, (_, t) => view.getUint32(4 + 8 * t, true));
     const stored = lengths.reduce((a, b) => a + b, 0);
@@ -231,18 +236,23 @@ class SectionCache {
     let i = 0;
     for (const n of lengths) {
       for (let j = 0; j < keep(n); j += 1, i += 1) {
-        const at = offset + 4 * j;
-        points[2 * i] = ylo + sy * view.getUint16(at, true);
-        points[2 * i + 1] = plo + sp * view.getUint16(at + 2, true);
+        const at = offset + bytes * j;
+        if (exact) {
+          points[2 * i] = view.getFloat32(at, true);
+          points[2 * i + 1] = view.getFloat32(at + 4, true);
+        } else {
+          points[2 * i] = ylo + sy * view.getUint16(at, true);
+          points[2 * i + 1] = plo + sp * view.getUint16(at + 2, true);
+        }
       }
-      offset += 4 * n;                                    // next orbit
+      offset += bytes * n;                                // next orbit
     }
     // Robust p_R range for the frame (see SETTINGS.pQuantiles).
     const ps = Float32Array.from({ length: total }, (_, i) => Math.abs(points[2 * i + 1])).sort();
     const pFrame = total ? ps[Math.min(total - 1, Math.floor(SETTINGS.pQuantiles[1] * total))] : 0;
     return { trajectories: count, points, pointCount: total, stored, pFrame, xStep: sy, pStep: sp };
   }
-
+ 
   get(k) {
     if (!this.promises.has(k)) {
       const promise = this.load(k).then(section => {
@@ -254,9 +264,9 @@ class SectionCache {
     }
     return this.promises.get(k);
   }
-
+ 
   peek(k) { return this.ready.get(k) ?? null; }
-
+ 
   focus(k) {
     const current = this.get(k);
     const total = this.index.E.length;
@@ -269,7 +279,7 @@ class SectionCache {
     return current;
   }
 }
-
+ 
 // ---- 5. One scan slide ------------------------------------------------------------------------
 async function initializeScan(container) {
   const canvas = container.querySelector(".tc-scan-plot");
@@ -279,7 +289,7 @@ async function initializeScan(container) {
   if (!canvas || !slider || !energyLabel || !status) return;
   const insets = insetsFor(container);
   const backgroundRoot = new URL(`${container.dataset.scanDir.replace(/\/?$/, "/")}background/`, dataBase);
-
+ 
   try {
     const response = await fetch(new URL("index.json", backgroundRoot));
     if (!response.ok) throw new Error(`Could not load ${container.dataset.scanDir}/background/index.json (${response.status}).`);
@@ -287,16 +297,22 @@ async function initializeScan(container) {
     const energies = index.E;
     const total = energies.length;
     const cache = new SectionCache(index, backgroundRoot);
-
+ 
     // Frame mode, per slide:  data-frame="volume" data-volume="0.99"  → fixed fraction of
     // the section (as plims = ±ε(E, m, c) in Julia; only for E < 0, else as "data").
     // Default "data": p_R from the crossings (SETTINGS.pQuantiles).
+    // data-p-range="5" on the slide's div → fixed frame p_R ∈ [−5, 5]
+    const pFixed = container.dataset.pRange ? Number(container.dataset.pRange) : null;
     const uC = container.dataset.frame === "volume"
       ? uc(Number(container.dataset.volume ?? 0.99)) : null;
-
+ 
     // Frame of energy E: x_R ∈ [x_L, x_R,max], p_R symmetric.
     function targetBounds(E, section) {
       const hi = xMaxOf(E);
+      if (pFixed !== null) {
+        const dx = SETTINGS.fitMargin * (hi - X1);
+        return { y: [X1 - dx, hi + dx], py: [-pFixed, pFixed] };
+      }
       if (uC !== null && E < 0) {
         const P = uC * Math.sqrt(2 * MODEL.m2 * -E);
         const dx = SETTINGS.fitMargin * (hi - X1);
@@ -309,13 +325,13 @@ async function initializeScan(container) {
       return { y: [X1 - dx, hi + dx], py: [-P, P] };
     }
     let bounds = null;
-
+ 
     const view = { zoom: 1, panX: 0, panY: 0 };
     let k = container.dataset.startEnergy
       ? nearest(energies, Number(container.dataset.startEnergy)) : 0;
     let loading = false;
     let frame = 0;
-
+ 
     function draw() {
       frame = 0;
       const prepared = prepareCanvas(canvas);
@@ -338,7 +354,7 @@ async function initializeScan(container) {
         }
       }
       if (!settled) frame = requestAnimationFrame(draw);
-
+ 
       const inset = insets();
       const areaWidth = width - inset.left - inset.right - 48;
       const areaHeight = height - inset.top - inset.bottom - 24;
@@ -352,7 +368,7 @@ async function initializeScan(container) {
       const sx = y => middleX + view.panX + (y - centerY) * scaleY;
       const sy = py => middleY + view.panY - (py - centerPy) * scaleP;
       const rect = { left: inset.left, right: width - inset.right, top: inset.top, bottom: height - inset.bottom };
-
+ 
       if (SETTINGS.grid.show) {
         // The grid uses one spacing per axis: draw y-lines and p-lines with their own scale.
         const toY = X => centerY + (X - middleX - view.panX) / scaleY;
@@ -360,7 +376,7 @@ async function initializeScan(container) {
         drawGrid(context, rect, { sx, sy: () => -1e6, scale: scaleY, toY, toPy: () => 0 });
         drawGrid(context, rect, { sx: () => -1e6, sy, scale: scaleP, toY: () => 0, toPy });
       }
-
+ 
       // Crossings: one colour, small points.
       if (section) {
         const size = SETTINGS.pointSize;
@@ -370,7 +386,7 @@ async function initializeScan(container) {
           context.fillRect(sx(points[i]) - size / 2, sy(points[i + 1]) - size / 2, size, size);
         }
       }
-
+ 
       // Section boundary p_L = 0 (cut where it leaves the picture towards the collision).
       const pLimit = 4 * Math.max(Math.abs(bounds.py[0]), Math.abs(bounds.py[1])) / Math.min(view.zoom, 1);
       context.save();
@@ -384,12 +400,12 @@ async function initializeScan(container) {
       context.lineWidth = SETTINGS.boundary.lineWidth;
       context.stroke();
       context.restore();
-
+ 
       context.save();
       context.translate(Math.max(0, inset.left - 24), 0);
       drawSectionMapAxes(context, height - inset.bottom + 50, SETTINGS.axisLabels);
       context.restore();
-
+ 
       const coarse = !section ? ""
         : (xMaxOf(E) - X1) / section.xStep < 200
           ? " (Coarse in x<sub>R</sub>: the data box is much wider than this section.)"
@@ -405,7 +421,7 @@ async function initializeScan(container) {
           "Scroll: change E (Shift ×10) · Ctrl + scroll: zoom · drag: pan.";
     }
     const render = () => { if (!frame) frame = requestAnimationFrame(draw); };
-
+ 
     function setSection(next) {
       k = clamp(Math.round(next), 0, total - 1);
       slider.value = String(k);
@@ -422,13 +438,13 @@ async function initializeScan(container) {
           });
       }
     }
-
+ 
     // Controls.
     slider.min = "0";
     slider.max = String(total - 1);
     slider.step = "1";
     slider.addEventListener("input", () => setSection(Number(slider.value)));
-
+ 
     let wheel = 0;
     canvas.addEventListener("wheel", event => {
       event.preventDefault();
@@ -451,7 +467,7 @@ async function initializeScan(container) {
         wheel = 0;
       }
     }, { passive: false });
-
+ 
     let dragPosition;
     canvas.addEventListener("pointerdown", event => {
       if (event.button !== 0) return;
@@ -473,15 +489,15 @@ async function initializeScan(container) {
     canvas.addEventListener("lostpointercapture", endDrag);
     canvas.addEventListener("dblclick", () => { Object.assign(view, { zoom: 1, panX: 0, panY: 0 }); render(); });
     canvas.style.cursor = "grab";
-
+ 
     registerSlideKey(canvas, { keyCode: 221, key: "]", description: "Next energy (section scan)" },
       () => setSection(k + 1));
     registerSlideKey(canvas, { keyCode: 219, key: "[", description: "Previous energy (section scan)" },
       () => setSection(k - 1));
-
+ 
     new ResizeObserver(render).observe(canvas);
     whenReveal().then(reveal => reveal?.on("resize", render));
-
+ 
     // Sections are fetched only once the slide is shown.
     let started = false;
     onSlide(canvas, {
@@ -495,5 +511,5 @@ async function initializeScan(container) {
     status.textContent = error.message;
   }
 }
-
+ 
 document.querySelectorAll(".tc-scan").forEach(initializeScan);

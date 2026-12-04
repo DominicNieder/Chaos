@@ -20,7 +20,7 @@
  
 import {
   THREE, animate, attachRotation, createLineMaterial, createPointMaterial, createPolyline,
-  createView, insetsFor, loadManifest, onSlide, whenReveal,
+  createView, insetsFor, loadManifest, onSlide, whenReveal, P_Y_UP,
 } from "./hh-scene.js";
 import { buildCapGeometry, f, V } from "./hh-energy.js";
  
@@ -29,18 +29,22 @@ const SETTINGS = {
   // One entry per click. { rotate: true } tilts the view into 3D.
   // { trajectory: k, iterates: [...] } reveals iterates of trajectory k (0 = v, 1 = Tv, …).
   // Several iterates in one entry appear together. Remove lines you do not want.
+  // allArcs: true → all arcs of these iterates at once, without drawing animation
+  //                 (and also beyond arcsUpTo): the whole trajectory appears in one click.
+  // Only ONE trajectory or periodic orbit is shown at a time: when a step shows a
+  // different one, the previous one (markers, arrows, arcs) disappears.
   steps: [
     { rotate: true },
     { trajectory: 1, iterates: [0] },          // v_Ch
     { trajectory: 1, iterates: [1] },          // T v_Ch
     { trajectory: 1, iterates: [2] },          // T² v_Ch
     { trajectory: 1, iterates: [3, 4] },          // T³ v_Ch T⁴v_Ch
-    { trajectory: 6, iterates: [0, 1, 2, 3, 4] },
+    { trajectory: 6, iterates: [0, 1, 2, 3, 4], allArcs: true },
     // { periodic: "A" } shows periodic orbit A (ids: SETTINGS.periodic.orbits).
     // Several at once: { periodic: ["A", "C"] }.
-    { periodic: "A" },
+    { periodic: "C" },
     { periodic: "A3" },
-    { periodic: "unstable" },
+    { periodic: "U" },
   ],
  
   // Periodic orbits from poincare-map/periodicABC/. Each file is either a trajectory
@@ -107,16 +111,19 @@ const SETTINGS = {
   // T as a jump on Σ: a straight arrow Tⁿ⁻¹v → Tⁿv lying in the plane.
   arrows: {
     show: true,
-    color: null,             // null = colour of the trajectory
+    color: "#e8ebf0",        // colour of all arrows; null = colour of the trajectory / orbit
+    labelColor: null,        // colour of the labels T, T²; null = same as the arrow
     width: 2.4,              // CSS px
     headLength: 14,          // largest head length in screen px – the same at any zoom
     headWidth: 10,           // head width belonging to that length (keeps the shape)
     headFraction: 0.25,      // head ≤ this fraction of the arrow → short arrows, small heads
     gap: 0.004,              // space left free around the points
-    labels: true,            // label the arrow into Tⁿv with Tⁿ (T, T², T³, …)
+    labels: false,           // label the arrow into Tⁿv with Tⁿ (T, T², …)
+    labelsUpTo: 2,           // only the arrows of the first maps get a label: n ≤ labelsUpTo
     labelOffset: 14,         // distance of the label from the arrow's middle (screen px)
   },
   showArcs: true,            // the 3D trajectory arc Tⁿ⁻¹v → Tⁿv
+  arcsUpTo: 2,               // only the first maps get an arc: n ≤ arcsUpTo (Infinity = all)
   markerLabels: false,       // labels v, Tv, T²v, … / v*, Tv*, … at the markers
 };
  
@@ -513,7 +520,8 @@ async function initializeReturnMap() {
   // Arrow labels Tⁿ: HTML elements placed beside the middle of their arrow (see 4e'').
   const arrowLabels = [];                               // { arrow, label }
   function addArrowLabel(arrow, n, color) {
-    if (!SETTINGS.arrows.labels) return;
+    if (!SETTINGS.arrows.labels || n > SETTINGS.arrows.labelsUpTo) return;
+    color = SETTINGS.arrows.labelColor ?? SETTINGS.arrows.color ?? color;
     const label = document.createElement("span");
     label.className = "hh-arrow-label";
     label.innerHTML = powerLabel(n);
@@ -526,6 +534,9 @@ async function initializeReturnMap() {
  
   // 4e. Iterates: per trajectory one marker, one label and one arc per iterate.
   const iterates = [];                                  // { k, n, marker, label, arc }
+  // "k:n" of iterates whose arc is wanted although n > arcsUpTo (steps with allArcs).
+  const wholeArcs = new Set(SETTINGS.steps.filter(s => s.trajectory && s.allArcs)
+    .flatMap(s => s.iterates.map(n => `${s.trajectory}:${n}`)));
   for (const [k, detail] of detailOf) {
     if (!detail) continue;
     const color = SETTINGS.colors[k - 1];
@@ -547,7 +558,8 @@ async function initializeReturnMap() {
       labelLayer.append(label);
  
       let arc = null;
-      if (SETTINGS.showArcs && n > 0 && detail.arcs[n].length >= 6) {
+      if (SETTINGS.showArcs && n > 0 && detail.arcs[n].length >= 6 &&
+          (n <= SETTINGS.arcsUpTo || wholeArcs.has(`${k}:${n}`))) {
         arc = view.add(createPolyline(detail.arcs[n], view.trackLineMaterial(createLineMaterial({
           color, linewidth: SETTINGS.arcWidth, depthMin: 0.45,
         }))));
@@ -722,6 +734,24 @@ async function initializeReturnMap() {
     cancelArcs.add(cancel);
   }
  
+  // The steps of the newest trajectory or periodic orbit: walking back from the last
+  // step, collect steps that show the same one; stop at the first different one.
+  // Steps without a trajectory/orbit (rotate) are skipped.
+  function currentRun(active) {
+    const keyOf = step => (step.trajectory ? `t:${step.trajectory}`
+      : step.periodic != null ? `p:${periodicIds(step).join(",")}` : null);
+    const run = [];
+    let key = null;
+    for (let i = active.length - 1; i >= 0; i -= 1) {
+      const k = keyOf(active[i]);
+      if (k === null) continue;
+      if (key !== null && k !== key) break;
+      key = k;
+      run.push(active[i]);
+    }
+    return run;
+  }
+
   function applySteps(count, { animated = true } = {}) {
     const forward = count > shownSteps;
     const newest = forward ? SETTINGS.steps[count - 1] : null;
@@ -731,19 +761,21 @@ async function initializeReturnMap() {
  
     const active = SETTINGS.steps.slice(0, count);
     const rotated = active.some(step => step.rotate);
+    const current = currentRun(active);                 // only the newest trajectory / orbit
     revealed.clear();
-    for (const step of active) {
+    for (const step of current) {
       if (step.trajectory) for (const n of step.iterates) revealed.add(`${step.trajectory}:${n}`);
     }
     for (const it of iterates) {
       it.pending = false;
       if (it.arc) it.arc.geometry.instanceCount = it.arc.userData.segments;   // fully drawn
       const isNew = animated && forward && newest?.trajectory === it.k && newest.iterates.includes(it.n);
-      // Animate the arc only if it will be seen (arcs switched on in the legend).
-      if (isNew && it.arc && switched.arcs) drawArc(it);
+      // Animate the arc only if it will be seen (arcs switched on in the legend);
+      // allArcs steps show the whole trajectory at once.
+      if (isNew && it.arc && switched.arcs && !newest.allArcs) drawArc(it);
     }
     revealedPeriodic.clear();
-    for (const step of active) for (const id of periodicIds(step)) revealedPeriodic.add(id);
+    for (const step of current) for (const id of periodicIds(step)) revealedPeriodic.add(id);
     const newPeriodic = animated && forward && newest ? periodicIds(newest) : [];
     for (const pr of periodics) {
       pr.pending = false;
@@ -782,7 +814,7 @@ async function initializeReturnMap() {
  
   // 4h. Clickable legend: two buttons, each switching one layer on/off independently.
   // Each button toggles one entry of `switched` and calls refresh().
-  if (legend) {
+  if (false) {
     const addButton = (html, title, key) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -836,7 +868,7 @@ async function initializeReturnMap() {
     reveal.on("fragmenthidden", onFragment);
   }
  
-  attachRotation(view, canvas, { minElevation: -Math.PI / 2, maxElevation: Math.PI / 2 });
+  attachRotation(view, canvas, P_Y_UP);
   canvas.addEventListener("wheel", event => {
     event.preventDefault();
     camera.zoom = Math.min(50, Math.max(0.5, camera.zoom * Math.exp(-event.deltaY * 0.001)));

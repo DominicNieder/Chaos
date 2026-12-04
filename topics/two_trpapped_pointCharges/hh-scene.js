@@ -124,6 +124,12 @@ export function fitPointsFromGeometry(geometry, maxPoints = 600) {
 }
  
 // ---- Camera ------------------------------------------------------------------------
+// The common 3D view of all Hénon–Heiles slides (slide 2, section plane, return map):
+// p_y up, y to the right, x towards the viewer (slightly turned and tilted).
+export const VIEW_3D = Object.freeze({ azimuth: -Math.PI / 2 + 0.6, elevation: -Math.PI / 2 + 0.5, zoom: 0.95 });
+// Keep positive p_y visibly above horizontal; at elevation 0 it points into the camera.
+export const P_Y_UP = Object.freeze({ minElevation: -Math.PI / 2, maxElevation: -0.15 });
+ 
 export function cameraBasis(azimuth, elevation) {
   const ca = Math.cos(azimuth);
   const sa = Math.sin(azimuth);

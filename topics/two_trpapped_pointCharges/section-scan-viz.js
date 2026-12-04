@@ -30,7 +30,6 @@ const SETTINGS = {
   fitToEnergy: true,             // true: zoom follows the section boundary of the current E
   fitMargin: 0.04,               // free space around the boundary (fraction of its size)
   fitEasing: 0.25,               // 0…1 per frame: how fast the frame follows (1 = jump)
-  startEnergy: 0.1342,           // the nearest section is shown first
   shiftSteps: 10,                // Shift + scroll jumps this many sections
   wheelThreshold: 40,            // scroll distance per section step
   backgroundPointSize: 1.6,      // CSS px of the slide
@@ -379,7 +378,7 @@ async function initializeSectionScan() {
 
   // 4d. Drawing.
   const view = { zoom: 1, panX: 0, panY: 0 };
-  let k = nearest(energies, SETTINGS.startEnergy);
+  let k = 0;                     // index.E is sorted ascending; start at the lowest energy
   let loading = false;
   let frame = 0;
 

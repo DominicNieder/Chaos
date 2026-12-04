@@ -1,5 +1,5 @@
 ---
-title: "Two confined point charges"
+title: "Two Confined Point-Charges"
 subtitle: "Classical Dynamical Systems"
 date: last-modified
 format:
@@ -13,25 +13,38 @@ format:
     margin: 0
 ---
 
+## roadmap {.hh-viz-slide}
+
+::: {.text-box .roadmap-list style="font-size: 1.0em"}
+
+1. Analytical methods (Hénon-Heiles model)
+   - surface of section
+   - return map
+   - monodromy matrix
+2. Application: Two confined point charges
+   - understanding dynamics $\to$ phase space
+   - some bifurcations
+   - a sticky trajectory
+
+:::
 
 
-## Learning Dynamical Systems {.hh-viz-slide}
+---
 
-<!-- ================================================================================
-     This slide: the Hénon–Heiles model (Hamiltonian + potential surface)
-     Part 1 (Markdown): the formula panel – normal Quarto text, so $$…$$ maths works.
-     Part 2 (HTML):     the canvas and controls that potential-viz.js draws into.
-     Part 3 (CSS):      styles used only by this slide.
-     ================================================================================ -->
+
+## dynamical systems {.hh-viz-slide}
+
 
 ::: {.left-text-box}
 **The Hénon–Heiles model**
 
-$$H(\underbrace{p_x,p_y, x, y}_{=u}) = \tfrac{1}{2m}\left(p_x^2 + p_y^2\right) + V(x, y)$$
+$$H(\underbrace{p_x,p_y, x, y}_{=u}) = \tfrac{1}{2}\left(p_x^2 + p_y^2\right) + V(x, y)$$
 
-$$V(x,y) = \underbrace{\tfrac{m \omega^2}{2}\left(x^2 + y^2\right)}_{\text{harmonic}} + \lambda \underbrace{\left(x^2 y - \tfrac13 y^3\right)}_{\text{coupling}}$$
+$$V(x,y) = \underbrace{\tfrac{1}{2}\left(x^2 + y^2\right)}_{\text{harmonic}} + \lambda \underbrace{\left(x^2 y - \tfrac13 y^3\right)}_{\text{coupling}}$$
 
-Hénon–Heiles: $m, \omega, \lambda = 1$, escape energy $E_\text{esc} = \frac{1}{6\lambda^2} = \frac16$
+Hénon–Heiles: $\lambda = 1$
+
+below escape energy: $E_\text{esc} = \frac16$
 
 
 
@@ -42,14 +55,14 @@ Hénon–Heiles: $m, \omega, \lambda = 1$, escape energy $E_\text{esc} = \frac{1
 ```{=html}
 <div class="hh-viz">
   <canvas id="hh-potential-plot" class="hh-viz-canvas" role="img"
-          aria-label="The Hénon–Heiles potential as a 3D surface"></canvas>
+          aria-label="The harmonic potential, switchable to Hénon–Heiles, as a 3D surface"></canvas>
   <canvas class="hh-axis-overlay" aria-hidden="true"></canvas>
   <div class="hh-viz-legend" aria-label="Legend">
     <span><i class="hh-legend-line" style="background: #c9d3e3"></i>V = const</span>
-    <span><i class="hh-legend-line" style="background: #e07a7a"></i>V = E<sub>esc</sub></span>
-    <span><i class="hh-legend-swatch" style="background: #e07a7a"></i>saddle points</span>
+    <span><i class="hh-legend-line" style="background: #e07a7a"></i>Hénon–Heiles escape contour</span>
+    <span><i class="hh-legend-swatch" style="background: #e07a7a"></i>Hénon–Heiles saddle points</span>
     <span><i class="hh-legend-swatch" style="background: #3f86c6"></i>V ≤ E (reachable)</span>
-    <button type="button" class="hh-toggle-coupling" title="Key: C">Coupling off (C)</button>
+    <button type="button" class="hh-toggle-coupling" title="Key: C" aria-pressed="false">Show Hénon–Heiles potential (C)</button>
   </div>
   <div class="hh-viz-controls">
     <div class="hh-poincare-controls">
@@ -97,6 +110,7 @@ Hénon–Heiles: $m, \omega, \lambda = 1$, escape energy $E_\text{esc} = \frac{1
 .reveal .slides section.hh-viz-slide:has(> h2) .right-text-box { top: 7.2em; }
 .reveal .hh-viz-slide :is(.left-text-box, .right-text-box, .text-box, .hh-formula-panel) p { margin: 0.35em 0; }
 .reveal .hh-viz-slide :is(.left-text-box, .right-text-box, .text-box) ul { margin: 0.3em 0 0.3em 1.1em; }
+.reveal .hh-viz-slide .roadmap-list > ol > li > ul { font-size: 0.8em; }
 .reveal .hh-viz-slide :is(.left-text-box, .right-text-box, .text-box) .fragment { pointer-events: none; }
 /* Short coloured line in the legend (for contour lines). */
 .reveal .hh-legend-line {
@@ -109,26 +123,25 @@ Hénon–Heiles: $m, \omega, \lambda = 1$, escape energy $E_\text{esc} = \frac{1
 <script type="module" src="potential-viz.js"></script>
 ```
 
-## {.hh-viz-slide}
+## trajectories {.hh-viz-slide}
 
 ::: {.left-text-box}
 **Trajectories in configuration space**
 
 Solutions of Hamilton's equations 
-$$\begin{pmatrix}\dot p_x \\ \dot p_y \\ \dot x \\ \dot y \end{pmatrix}= \begin{pmatrix} -\partial H / \partial x \\ - \partial H / \partial y \\ \partial H / \partial p_x \\ \partial H / \partial p_y\end{pmatrix}$$
+$$\begin{align}\dot u &= f(u) \\ \begin{pmatrix}\dot p_x \\ \dot p_y \\ \dot x \\ \dot y \end{pmatrix}&= \begin{pmatrix} -\partial H / \partial x \\ - \partial H / \partial y \\ \partial H / \partial p_x \\ \partial H / \partial p_y\end{pmatrix} \end{align}$$
 
+initial condition $u_0=u(0)$
 
-solution $\Phi(t, u) \in \mathbb{R}^4$ projected on $(x, y)$
+solution $u(t, u_0)=u(t) \in \mathbb{R}^4$ 
 
-Each orbit stays inside the region $V(x, y) \le E$.
+projected on $(x, y)$-Plane
 
-Chaotic orbit fills surface.
-
-Regular orbit stays confined.
 :::
 
 ```{=html}
 <div class="hh-viz">
+  <canvas id="hh-configuration-background" class="hh-viz-canvas" aria-hidden="true"></canvas>
   <canvas id="hh-configuration-plot" class="hh-viz-canvas" role="img"
           aria-label="Chaotic and regular trajectories in configuration space"></canvas>
   <canvas class="hh-axis-overlay" aria-hidden="true"></canvas>
@@ -272,11 +285,17 @@ Regular orbit stays confined.
 ::: {.left-text-box}
 **The energy shell**
 
-$H(x, y, p_x, p_y) = E$: the motion is confined to a
-3-dimensional shell $\mathcal{M}_E \subset \mathbb{R}^4$.
+4 degrees of freeedom 
 
-Shown: $(x, y, p_y)$; the fourth coordinate follows from
-$p_x = \pm\sqrt{2m(E - V) - p_y^2}$.
+with conservation of energy: $H(p_x, p_y, x, y) = E$
+
+
+
+$\Rightarrow$ **3** degrees of freedom
+
+
+$p_x  = \pm \sqrt{2m(E - V) - p_y^2}$
+
 :::
 
 ```{=html}
@@ -302,14 +321,17 @@ $p_x = \pm\sqrt{2m(E - V) - p_y^2}$.
 <script type="module" src="trajectory-viz.js"></script>
 ```
 
-## Moving section plane {.hh-viz-slide}
+## section plane {.hh-viz-slide}
 
 ::: {.left-text-box}
 **Cutting the shell**
 
-The plane $x = c$ cuts $\mathcal{M}_E$ in a 2-dimensional section.
+The section-plane $x = c$ shows slices of trajectories field
 
-Filled: crossings with $p_x > 0$ (uniqueness of section).
+$\Rightarrow$ **2** degrees of freedom remain
+
+**uniqueness:** $p_x \geq 0$
+
 :::
 
 ```{=html}
@@ -335,9 +357,10 @@ Filled: crossings with $p_x > 0$ (uniqueness of section).
     </p>
   </div>
 </div>
+<script type="module" src="poincare-viz.js"></script>
 ```
 
-## Poincaré map at x = 0 {.hh-viz-slide}
+<!-- ## Poincaré map at x = 0 {.hh-viz-slide}
 
 ::: {.left-text-box}
 **Surface of section**
@@ -366,26 +389,68 @@ Chaotic orbits: densly filled volume.
   </div>
 </div>
 <script type="module" src="poincare-viz.js"></script>
+``` -->
+
+
+
+---
+
+
+## surface of section {.hh-viz-slide}
+
+::: {.left-text-box}
+**Scanning the energy**
+
+surface of section at $x = 0, p_x > 0$
+
+
+2 regions of phase space:
+
+
+ergodic: *densly fills* the surface of section
+
+
+regular: *confined to curves* on the surface of section
+
+:::
+
+```{=html}
+<div class="hh-viz">
+  <canvas id="hh-section-scan-plot" class="hh-viz-canvas" role="img"
+          aria-label="Poincaré sections at x = 0 for increasing energy"></canvas>
+  <div class="hh-viz-legend hh-scan-legend" aria-label="Legend"></div>
+  <div class="hh-viz-controls">
+    <div class="hh-poincare-controls">
+      <label for="hh-section-scan-energy">Energy E</label>
+      <input id="hh-section-scan-energy" type="range" min="0" max="0" step="1" value="0"
+             aria-label="Energy of the section">
+      <output id="hh-section-scan-value" for="hh-section-scan-energy">E = –</output>
+    </div>
+    <p id="hh-section-scan-status" class="hh-viz-status" role="status" aria-live="polite">Loading…</p>
+  </div>
+</div>
+<script type="module" src="section-scan-viz.js"></script>
 ```
+
+---
+
 
 ## Return map {.hh-viz-slide}
 
 ::: {.left-text-box}
-**Periodic Orbit**
-
-A periodic orbit: $\Phi(t,u)=u$
 
 **The return map**
 
-$T: \Sigma \to \Sigma$
-$T:=\Phi(t_{\text{return}},u)$
+$$\begin{align} T: \Sigma &\to \Sigma \\ v &\to Tv\end{align}$$
+$$T:=u(t_{\text{return}})$$
 
-reduced to finding roots of 2D Map. 
 
-$$ \begin{align}&T^j(v) = v  \\
-\Leftrightarrow ´&T^j(v) - v =0\end{align}$$
+**find periodic orbit**
 
-$j$ the number of crossings
+$$ \begin{align}T^j(v) &= v  \\
+\Leftrightarrow T^j(v) - v &= 0 \end{align}$$
+
+$j$ the number of crossing
 
 
 :::
@@ -454,64 +519,51 @@ $j$ the number of crossings
 ## Monodromy Matrix {.hh-viz-slide}
 
 ::: {.left-text-box}
-**Monodromy** – 'once-around map'
 
-$u$ on a periodic orbit $\Phi(T_p,u)=u$ with period $T_p$
+**Monodromy** 
 
-$M := d\Phi(T_p, u) \in \mathbb{R}^{4\times4}$, $\quad \delta u(T_p) = M\,\delta u(0)$
+*periodic orbit* $u(\tau)=u_0$ 
 
-Numerically, column by column $e_j \in \{e_{p_x}, e_{p_y}, e_x, e_y\}$:
-$$M_{\cdot j} \approx \frac{\Phi(T_p, u + \delta e_j) - \Phi(T_p, u)}{\delta}$$
-
-**Symplectic:**
-
-- eigenvalues in quadruples: $\lambda,\ 1/\lambda,\ \bar\lambda,\ 1/\bar\lambda$
-- flow direction + energy conservation: $\lambda_{1,2} = 1$
-- remaining pair: $\lambda,\ 1/\lambda$ $\;\Rightarrow\; \operatorname{tr} M = 2 + \lambda + 1/\lambda$
-
-| $\lambda$ | orbit | $\lvert\operatorname{tr} M - 2\rvert$ |
-|---|---|---|
-| $e^{\pm i\theta}$ (unit circle) | stable (elliptic) | $< 2$ |
-| real, $\lvert\lambda\rvert > 1$ | unstable (hyperbolic) | $> 2$ |
-:::
+period $\tau$
 
 
+**Symplectic:** 
 
----
+- $\operatorname{det} M = 1$
+- eigenvalues: *pairs of inverse* ($\alpha_1\cdot\alpha_2=1$)
+- flow direction + energy conservation: $\alpha_{1,2} = 1$
+- lyapunov exponent: $\lambda = \frac{1}{\tau} \ln |\alpha_i|$
 
-
-## Section scan {.hh-viz-slide}
-
-::: {.left-text-box}
-**Scanning the energy**
-
-Poincaré section $\Sigma$ at $x = 0$ for increasing $E$.
-
-Periodic orbits A, B, C: fixed points of $T$, followed in $E$.
-
-Filled: stable, $|\operatorname{tr} M - 2| < 2$: unstable.
-
-Background: trajectories started between A, B and C.
 :::
 
 ```{=html}
 <div class="hh-viz">
-  <canvas id="hh-section-scan-plot" class="hh-viz-canvas" role="img"
-          aria-label="Poincaré sections at x = 0 for increasing energy"></canvas>
-  <div class="hh-viz-legend hh-scan-legend" aria-label="Legend"></div>
+  <canvas id="hh-monodromy-plot" class="hh-viz-canvas" role="img"
+          aria-label="Real and imaginary parts of the two monodromy eigenvalues for orbit A versus energy"></canvas>
+  <div class="hh-viz-legend hh-monodromy-legend" aria-label="Monodromy eigenvalue legend">
+    <span><i class="hh-legend-line hh-mono-red"></i>Re(α₁)</span>
+    <span><i class="hh-legend-line hh-mono-red hh-mono-imag"></i>Im(α₁)</span>
+    <span><i class="hh-legend-line hh-mono-blue"></i>Re(α₂)</span>
+    <span><i class="hh-legend-line hh-mono-blue hh-mono-imag"></i>Im(α₂)</span>
+  </div>
   <div class="hh-viz-controls">
-    <div class="hh-poincare-controls">
-      <label for="hh-section-scan-energy">Energy E</label>
-      <input id="hh-section-scan-energy" type="range" min="0" max="0" step="1" value="0"
-             aria-label="Energy of the section">
-      <output id="hh-section-scan-value" for="hh-section-scan-energy">E = –</output>
-    </div>
-    <p id="hh-section-scan-status" class="hh-viz-status" role="status" aria-live="polite">Loading…</p>
+    <p id="hh-monodromy-status" class="hh-viz-status" role="status" aria-live="polite">Loading eigenvalue data…</p>
   </div>
 </div>
-<script type="module" src="section-scan-viz.js"></script>
+<style>
+.reveal .hh-monodromy-legend { max-width: 70%; }
+.reveal .hh-monodromy-legend .hh-mono-red { color: #e07a7a; background: #e07a7a; }
+.reveal .hh-monodromy-legend .hh-mono-blue { color: #3f86c6; background: #3f86c6; }
+.reveal .hh-monodromy-legend .hh-mono-imag {
+  height: 0;
+  background: none;
+  border-top: 2px dashed currentColor;
+  border-radius: 0;
+}
+</style>
+<script type="module" src="monodromy-viz.js"></script>
 ```
----
+
 
 
 ## Two confined point charges {.hh-viz-slide}
@@ -519,7 +571,7 @@ Background: trajectories started between A, B and C.
 ::: {.left-text-box}
 **Hamiltonian**
 
-$$\begin{align}H = \frac{p_L^2}{2 m_1} &+ \frac{p_R^2}{2 m_2}\\ +& U_{int}(|x_R - x_L|) \end{align}$$
+$$\begin{align}H = \frac{p_L^2}{2} &+ \frac{p_R^2}{2}\\ +& U_{int}(|x_R - x_L|) \end{align}$$
 
 
 **The model**
@@ -529,15 +581,11 @@ $$U_{int}(r) = \frac{C}{r}, \qquad r = |x_2 - x_1|$$
  
 - $C = -1$ *attractive* case
 - *reflecting* walls at $x=\pm L, 0$
-- $m_1 = m_2 = m = 1$
 
 **Units**
 
-Energy $E$ in $[C/L]$
-
-length $x$ in $[L]$
-
-time $t$ in $\left[\sqrt{m L^3 / |C|}\,\right]$
+- Energy $E$ in $[C/L]$
+- length $x$ in $[L]$
 
 :::
  
@@ -690,15 +738,14 @@ add(svg, "text", { class: "tc-small", x: inset.cx, y: ay - 10 }, LABELS.insetGap
 ::: {.left-text-box}
 **Surface of section**
  
-$x_L = 0$; record $(x_R, p_R)$.
- 
-**Boundary** ($p_L = 0$)
- 
-$$\frac{p_R^2}{2m} + \frac{C}{|x_R - x_L|} = E$$
- 
-$E < 0$: $\;x_R - x_L \le |C|/|E|$
- 
-Deeply bound: the section shrinks towards the collision $x_R \to x_L$.
+$x_L = 0$; snapshot of $(x_R, p_R)$.
+
+
+**Rescaling of phase space**
+$$\begin{align}H &\to \tilde H=\mu H \\\begin{pmatrix}p_L\\ p_R \\ x_L \\ x_R\end{pmatrix}&\to\begin{pmatrix}\tilde p_L\\ \tilde p_R \\ \tilde x_L \\ \tilde x_R \end{pmatrix}= \begin{pmatrix}\sqrt{\mu} p_L\\ \sqrt{\mu} p_R \\  \tfrac1\mu x_L \\ \tfrac1\mu x_R\end{pmatrix}\end{align}$$
+
+
+
 :::
  
 ```{=html}
@@ -747,16 +794,16 @@ $E > -1$: the outer wall $x_R = L$ bounds the section; the boundary gets a verti
 :::
  
 ```{=html}
-<div class="hh-viz tc-scan" data-scan-dir="section_scan_range2/E_scan2">
+<div class="hh-viz tc-scan" data-scan-dir="section_scan_range2/E_scan2" data-p-range="6">
   <canvas id="tc-scan-plot-2" class="hh-viz-canvas tc-scan-plot" role="img"
           aria-label="Surface of section (x_R, p_R) for energies from −1.1 to 0"></canvas>
   <div class="hh-viz-legend" aria-label="Legend">
     <span><i class="hh-legend-swatch tc-swatch-crossing"></i>crossings</span>
-    <span><i class="hh-legend-line" style="background: #e8ebf0"></i>Section boundary (p<sub>L</sub> = 0)</span>
+    <span><i class="hh-legend-line" style="background: #e8ebf0"></i>Section boundary (x<sub>L</sub> = 0)</span>
   </div>
   <div class="hh-viz-controls">
     <div class="hh-poincare-controls">
-      <label for="tc-scan-energy-2">Energy E</label>
+      <label for="tc-scan-energy-2">E [C/L]</label>
       <input id="tc-scan-energy-2" class="tc-scan-energy" type="range" min="0" max="0" step="1" value="0"
              aria-label="Energy of the section">
       <output id="tc-scan-value-2" class="tc-scan-value" for="tc-scan-energy-2">E = –</output>
@@ -777,7 +824,7 @@ $x_R \in (x_L, L]$ for every $E$; $|p_R|$ grows like $\sqrt{2mE}$.
 :::
  
 ```{=html}
-<div class="hh-viz tc-scan" data-scan-dir="section_scan_range3/E_scan4">
+<div class="hh-viz tc-scan" data-scan-dir="section_scan_range3/E_scan3">
   <canvas id="tc-scan-plot-3" class="hh-viz-canvas tc-scan-plot" role="img"
           aria-label="Surface of section (x_R, p_R) for energies from 0.1 to 5000"></canvas>
   <div class="hh-viz-legend" aria-label="Legend">
@@ -798,3 +845,27 @@ $x_R \in (x_L, L]$ for every $E$; $|p_R|$ grows like $\sqrt{2mE}$.
 ```
  
  
+
+## sticky trajectory {.hh-viz-slide}
+
+```{=html}
+<div class="hh-viz">
+  <canvas id="tc-sticky-plot" class="hh-viz-canvas" role="img"
+          aria-label="Sticky and non-sticky trajectory in configuration space and on the surface of section"></canvas>
+  <div class="hh-viz-legend" aria-label="Legend">
+    <span><i class="hh-legend-swatch tc-sticky-swatch"></i><span class="tc-sticky-name">sticky trajectory</span></span>
+    <span><i class="hh-legend-swatch tc-swatch-crossing"></i>background</span>
+    <span><i class="hh-legend-line" style="background: #e8ebf0"></i>Section boundary</span>
+    <button type="button" class="tc-toggle-sticky" title="Key: W" aria-pressed="true">Show non-sticky (W)</button>
+  </div>
+  <div class="hh-viz-controls">
+    <div class="hh-timeline">
+      <input id="tc-sticky-timeline" type="range" min="0" max="2000" step="1" value="0"
+             aria-label="Simulation progress">
+      <output id="tc-sticky-time" for="tc-sticky-timeline">t = 0</output>
+    </div>
+    <p id="tc-sticky-status" class="hh-viz-status" role="status" aria-live="polite">Loading…</p>
+  </div>
+</div>
+<script type="module" src="sticky-viz.js"></script>
+```

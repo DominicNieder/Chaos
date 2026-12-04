@@ -34,40 +34,55 @@ p =(;C=-1, m1=1.0, m2=1.0, L1=1.0, L2=1.0, del= DEL_BOX)
 
 E = -0.6
 
-v_sticky = [1.0000000049996682, 0.3743694578178686]
+
+porbit = find_periodic_orbits(E, p; nmax=23, nx=5, np=5, tmax=100_000.0,
+                              dup_tol=1e-7, verbose=false, show_progress=true)
+
+
+
+
+                
+traj_seeds = [Float64[y, py] for orbit in eachrow(porbit)
+              for (y, py) in zip(orbit.sec_y, orbit.sec_py)]
+
+
+
+v_sticky = traj_seeds[150]
 v_non_sticky = [0.12,0.0]
+v_non_sticky2 = traj_seeds[149]
+
+
+
+# looking at sticky and non sticky trajectory
+
+traj_obs150 = observe_trajectory(E, p, [v_sticky, v_non_sticky2, v_non_sticky]; 
+                            tint_traj=10000, tint_bg=2000, bg_seeds=nothing, parallel=false, show_progress=true,background=true, bg_nx=4, bg_np=3, size=(1300, 900), viz=:dark
+                            )
+
+
+
+
+# obtaining trajectories
+display(traj_obs150.fig)
+# bg = traj_obs150.background_points   # bg-data
+# bg_data = DataFrame(E = [E], pair = ["all"],
+#                     y = [getindex.(bg, 1)], py = [getindex.(bg, 2)])
+
+const sticky_traj_dir = joinpath(DATA_DIR, "sticky_traj/")
+#  saving
 
 u_sticky = lift(v_sticky, E, p)
 u_non_sticky = lift(v_non_sticky, E, p)
+u_non_sticky2=lift(v_non_sticky2, E, p)
 
-phi_sticky = get_traj_and_map(u_sticky, 10000; dt=nothing,
-    p=p,cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL)
+phi_sticky     = get_traj_and_map(u_sticky,     3200; dt=0.5, p=p, cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL)
+phi_non_sticky = get_traj_and_map(u_non_sticky, 1690; dt=0.5, p=p, cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL)
+phi_non_sticky2 = get_traj_and_map(u_non_sticky2, 1820; dt=0.5, p=p, cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL)
 
-phi_non_sticky = get_traj_and_map(u_non_sticky, 10000; dt=nothing,
-    p=p, cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL)
-
-
-
-
-traj_obs150  = observe_trajectory(E, p, [u_sticky, u_non_sticky]; tint_traj=100000, tint_bg=2000,
-                            bg_seeds=nothing, parallel=false, show_progress=true,
-                            background=true, bg_nx=8, bg_np=3, size=(1300, 900), viz=:dark)
-
-
-bg = traj_obs150.background_points
-# The plot helper flattens all seed sections; the binary format stores rows as groups.
-bg_data = DataFrame(E = [E], pair = ["all"],
-                    y = [getindex.(bg, 1)], py = [getindex.(bg, 2)])
-
-const sticky_traj_dir = joinpath(DATA_DIR, "sticky_traj/")
-
-
-
-save_trajectory_data(phi_sticky, joinpath(sticky_traj_dir, "sticky.json"); format=:json)
-save_trajectory_data(phi_non_sticky, joinpath(sticky_traj_dir, "non_sticky.json"); format=:json)
-save_background_chunks(bg_data, joinpath(sticky_traj_dir, "background"); format = :bin, box = nothing)
-
-
+save_sticky_json(phi_sticky,     joinpath(sticky_traj_dir, "sticky.json"))
+save_sticky_json(phi_non_sticky, joinpath(sticky_traj_dir, "non_sticky.json"))
+save_sticky_json(phi_non_sticky2, joinpath(sticky_traj_dir, "non_sticky2.json"))
+# save_background_chunks(bg_data, joinpath(sticky_traj_dir, "background"); format = :bin)   # as you have it
 
 # Es = collect(range(-1.5,-0.3,length= 256))
 # secs = interactive_section_maps(Es, p; 

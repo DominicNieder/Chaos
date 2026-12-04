@@ -156,8 +156,8 @@ end
     return sol.u, sol.t, pts
 """
 function get_traj(u0, t;
-    p=(;C=1.0,m1=1.0,m2=1.0, del=1e-8, L1=1.0, L2=1.0), cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL)
-    cb, pts = wall_callback(p; cc_tol=cc_tol)
+    p=(;C=1.0,m1=1.0,m2=1.0, del=1e-8, L1=1.0, L2=1.0), cc_tol=CC_TOL, abstol=INT_TOL, reltol=INT_TOL, nintersect=2000)
+    cb, pts = wall_callback(p; n= nintersect, cc_tol=cc_tol)
     prob = ODEProblem(eom!, u0, (0.0, t), p)
     sol  = solve(prob, Vern9(); abstol=abstol, reltol=reltol, callback= cb)
     return sol.u, sol.t, pts
@@ -179,7 +179,8 @@ function get_traj_and_map(u0, t; dt=0.01,
         solve(prob, Vern9(); abstol=abstol, reltol=reltol,
               callback=cb, saveat=dt)
     end
-    return (; phi=sol.u, t=sol.t, sec_y=pts[1], sec_py=pts[2], sec_t=pts[3])
+    return (; phi=sol.u, t=sol.t,
+            sec_y=getindex.(pts, 1), sec_py=getindex.(pts, 2), sec_t=getindex.(pts, 3))
 end
 
 

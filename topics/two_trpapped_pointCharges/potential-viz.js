@@ -1,5 +1,5 @@
 // =====================================================================================
-// Slide 0 – the Hénon–Heiles potential
+// Slide 0 – the harmonic potential, switchable to Hénon–Heiles
 //
 //   V(x, y) = ½(x² + y²) + λ (x²y − y³/3)          (Hénon–Heiles: λ = 1)
 //             └ harmonic ┘   └─ coupling ─┘
@@ -10,7 +10,7 @@
 //   • an "energy level" E: the potential filled with water up to height E.
 //     The water surface is the region the particle can reach (V ≤ E).
 //     Above E = 1/6 the water spills out through the three channels.
-//   • key C (or the button): switch the coupling term off and on (λ: 1 → 0 → 1)
+//   • key C (or the button): switch between the harmonic and Hénon–Heiles potentials
 //
 // How this file uses the shared code (see ADDING_A_SLIDE.md):
 //   hh-scene.js  → createView (WebGL canvas + camera + render loop), attachRotation,
@@ -35,7 +35,7 @@ const SETTINGS = {
   energyRange: [0.005, 0.25],
   defaultEnergy: 0.1342,   // replaced by the energy from manifest.json if available
   // Negative elevation = looking from slightly above, with V pointing up on screen.
-  defaultCamera: { azimuth: 0.35, elevation: -0.55, zoom: 1 },
+  defaultCamera: { azimuth: 0.0, elevation: -0.55, zoom: 1 },
   couplingAnimationMs: 1200,
   colors: {
     contour: "#c9d3e3",
@@ -156,7 +156,7 @@ async function initializePotentialSlide() {
   const couplingButton = container.querySelector(".hh-toggle-coupling");
 
   // 4b. State of the slide.
-  let coupling = 1;          // λ
+  let coupling = 0;          // λ: start with the harmonic potential
   let energy = SETTINGS.defaultEnergy;
   try {
     energy = (await loadManifest()).energy ?? energy;       // same E as the trajectories
@@ -330,8 +330,14 @@ async function initializePotentialSlide() {
       : "E above the saddles: the particle can escape";
     status.textContent =
       `λ = ${coupling.toFixed(2)} · escape energy ${Number.isFinite(escape) ? escape.toFixed(3) : "∞"} · ${regime}. ` +
-      "Drag to rotate · C: coupling on/off.";
-    couplingButton && (couplingButton.textContent = `Coupling ${coupling > 0.5 ? "off" : "on"} (C)`);
+      "Drag to rotate · C: switch potential.";
+    canvas.setAttribute("aria-label",
+      `The ${coupling > 0.5 ? "Hénon–Heiles" : "harmonic"} potential as a 3D surface`);
+    if (couplingButton) {
+      const henonHeiles = coupling > 0.5;
+      couplingButton.textContent = `Show ${henonHeiles ? "harmonic" : "Hénon–Heiles"} potential (C)`;
+      couplingButton.setAttribute("aria-pressed", String(henonHeiles));
+    }
   }
 
   function refreshAll() {
@@ -368,7 +374,7 @@ async function initializePotentialSlide() {
     });
   }
   couplingButton?.addEventListener("click", toggleCoupling);
-  registerSlideKey(canvas, { keyCode: 67, key: "C", description: "Coupling term on/off (potential slide)" },
+  registerSlideKey(canvas, { keyCode: 67, key: "C", description: "Switch between harmonic and Hénon–Heiles potentials" },
     toggleCoupling);
 
   if (new URLSearchParams(window.location.search).has("debug")) {

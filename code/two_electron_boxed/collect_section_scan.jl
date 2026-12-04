@@ -28,14 +28,13 @@ number_of_slices = 128
 n1 = 20
 n2 = number_of_slices
 n3 = 20
-n4 = 20
 
 
 E_scan = collect(range(-5000, -1.0, length=n1))
 E_scan2 = collect(range(-1.1, 0.0, length=n2))
-E_scan4 = collect(range(0.1, 5000.0, length=n4))
+E_scan3 = collect(range(0.1, 5000.0, length=n3))
 
-function collect_and_save_scan(name, energies; dir="section_scan",nx=12, np = 12,)
+function collect_and_save_scan(name, energies; dir="section_scan",nx=10, np = 6,)
     scan_dir = joinpath(DATA_DIR, dir, name)
     mkpath(scan_dir)
     tinit = 2000
@@ -81,14 +80,14 @@ function collect_and_save_scan(name, energies; dir="section_scan",nx=12, np = 12
 end
 section_scan_E_test = collect_and_save_scan("E_scan", [-0.33,-0.32], dir="section_scan_test2", nx=3, np=3)
 
-section_scan_E = collect_and_save_scan("E_scan", E_scan, dir="section_scan_range1")
-section_scan_E2 = collect_and_save_scan("E_scan2", E_scan2, dir="section_scan_range2")
-section_scan_E4 = collect_and_save_scan("E_scan4", E_scan4, dir="section_scan_range3")
+#section_scan_E = collect_and_save_scan("E_scan", E_scan, dir="section_scan_range1")
+#section_scan_E2 = collect_and_save_scan("E_scan2", E_scan2, dir="section_scan_range2")
+section_scan_E3 = collect_and_save_scan("E_scan3", E_scan3, dir="section_scan_range3")
 
 
 # ── re-export the three scans ──
 data_dir = joinpath(@__DIR__, "../../data/two-boxed-charges/presentation/")
 for (dir, name) in [("section_scan_range1", "E_scan"),
-                    ("section_scan_range2", "E_scan2")] # ,("section_scan_range3", "E_scan4")
-    save_scan_adaptive(joinpath(data_dir, dir, name))
+                    ("section_scan_range2", "E_scan2"), ("section_scan_range3", "E_scan3")]
+    save_scan_adaptive(joinpath(data_dir, dir, name),  nx = 8, seed_step = 1, max_per_orbit = 2000, max_points=50000)
 end

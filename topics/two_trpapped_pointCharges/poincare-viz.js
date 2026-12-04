@@ -10,7 +10,7 @@ import {
   DEBUG, THREE, animate, attachRotation, clamp, createLineMaterial, createPointMaterial,
   createPolyline, createShellMaterial, createTrajectoryLine, createView, crossingsAt, fitPointsFromGeometry,
   handover, insetsFor, loadGroup, loadManifest, onSlide, registerSlideKey, revealScale,
-  shellGeometry, whenReveal,
+  shellGeometry, whenReveal, P_Y_UP,  VIEW_3D
 } from "./hh-scene.js";
 import { buildCapGeometry, shellBounds, shellXExtent } from "./hh-energy.js";
 
@@ -23,7 +23,7 @@ const SETTINGS = {
   regularBrightness: 1.0,
   hollowFadedOpacity: 0,       // opacity of p_x ≤ 0 points after "D" (teaser for slide 4)
   pointOffset: 0.004,          // world units towards the viewer, keeps points above the cap
-  defaultCamera: { azimuth: 1.2, elevation: 0.9, zoom: 0.95 },   // looks onto the cut face (former default 0.9 / 0.48)
+  defaultCamera: VIEW_3D, // y right, p_y up on the section plane
   entryAnimationMs: 1200,
   shellColor: "#3d4b5e",
   capColor: "#5f7088",
@@ -315,6 +315,7 @@ async function initializeMovingSection() {
     }, { passive: false });
     let cancelEntry = null;
     attachRotation(view, canvas, {
+      P_Y_UP,           // top view; positive elevations turn p_y upside down
       onStart: () => { cancelEntry?.(); cancelEntry = null; lockedSide = null; },
     });
     hollowButton?.addEventListener("click", () => setHollowFaded(!hollowFaded));
@@ -341,6 +342,7 @@ async function initializeMovingSection() {
             : SETTINGS.planeStart, { jump: true });
           if (fromSlide2 && handover.pose) {
             const start = { ...handover.pose };
+            start.elevation = clamp(start.elevation, P_Y_UP.minElevation, P_Y_UP.maxElevation);
             // Shortest way round for the azimuth.
             const turns = Math.round((start.azimuth - target.azimuth) / (2 * Math.PI));
             const targetAzimuth = target.azimuth + 2 * Math.PI * turns;

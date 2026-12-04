@@ -867,7 +867,7 @@ function graphs(res::DataFrame; save_as_svg = true, cmap = COLOR_SCHEME)
         lyp        = map((λs,T) -> get_lyapunov(collect(λs),T), eigs, sub.T[check])
         traces      = [tr(m) for m in Ms[check]]
         θs         = [get_phase2(collect(λs)) for λs in eigs] ./2pi
-
+        data = (;Es, eigmat, eigs, lyp, traces, theta=θs)
         fλ  = Figure(size = set_fig_size(0.8))        
         fΘ  = Figure(size = set_fig_size(0.8))
         fLy = Figure(size = set_fig_size(0.8))
@@ -925,11 +925,11 @@ function graphs(res::DataFrame; save_as_svg = true, cmap = COLOR_SCHEME)
             save(namefΘ,  fΘ,  backend=CairoMakie)
             save(namefTr, fTr, backend=CairoMakie)
         end
-        (; fλ, axλ, fLy, axLy, fΘ, axΘ, fTr, axTr)
+        (; fλ, axλ, fLy, axLy, fΘ, axΘ, fTr, axTr, data)
     end
 
-    fA, fB, fC = fig_for("A",df), fig_for("B",df), fig_for("C",df)
-    return (; fA , fB , fC)
+    A, B, C = fig_for("A",df), fig_for("B",df), fig_for("C",df)
+    return (; A, B, C)
 end
 
 

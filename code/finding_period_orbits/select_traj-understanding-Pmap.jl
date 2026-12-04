@@ -64,7 +64,7 @@ save_trajectory_data(solreg, pathreg; format=:json)
 
 # Note: ti = 500 (if not chaotic && not poincaré section) 
 # chaotic
-v1 = [-0.1, 0.0]
+v1 = [-0.9, 0.0]  # [-0.1, 0.0]
 u1 = lift(v1,E,p)
 t1 = 100000
 # regular
@@ -127,21 +127,20 @@ py8  = sol8.sec_py
 y8   = sol8.sec_y
 
 
-set_style!(:dark)
+
+set_style!(:print)
 fsec = Figure(size=(700,700))
 axsec= Axis(fsec[1,1])
 scatter!(axsec,sec_bound, color=INK)
-# scatter!(axsec, y1, py1, label="chaotic", color=pick_color(1))
+scatter!(axsec, y1[Tmin:Tmax], py1[Tmin:Tmax], label="chaotic", color=pick_color(1))
 # scatter!(axsec, y2, py2, label="regular", color=pick_color(2))
 # scatter!(axsec, y3, py3, label="-", color=pick_color(3))
-scatter!(axsec, y4, py4, label="-", color=pick_color(4))
+# scatter!(axsec, y4, py4, label="-", color=pick_color(4))
 # scatter!(axsec, y5, py5, label="-", color=pick_color(5))
 # scatter!(axsec, y6, py6, label="-", color=pick_color(6))
 # scatter!(axsec, y7, py7, label="-", color=pick_color(7))
 # scatter!(axsec, y8, py8, label="-", color=pick_color(8))
-
 display(fsec)
-
 
 # trajectories
 path1 = joinpath(SAVE_DATA_DIR_TRAJ, "1")
@@ -180,7 +179,7 @@ save_section_trajectory_data(sol6, sec_path6; format=:json)
 save_section_trajectory_data(sol7, sec_path7; format=:json)
 save_section_trajectory_data(sol8, sec_path8; format=:json)
 
-
+y  = sec_path1.y
 
 # one 3D trajectory, that x, y, px -> Pmap (show up to intersection 3) for all 
 
@@ -230,6 +229,31 @@ save_trajectory_data(phi8, traj_path8; format=:json)
 
 
 
+
+function xx(Tmin, Tmax, traj)
+    set_style!(:print)
+    fsec = Figure(size=(700,700))
+    axsec= Axis(fsec[1,1])
+    scatter!(axsec,sec_bound, color=INK)
+    scatter!(axsec, traj.sec_y[Tmin:Tmax], traj.sec_py[Tmin:Tmax], label="chaotic", color=pick_color(1))
+    # scatter!(axsec, y2, py2, label="regular", color=pick_color(2))
+    # scatter!(axsec, y3, py3, label="-", color=pick_color(3))
+    # scatter!(axsec, y4, py4, label="-", color=pick_color(4))
+    # scatter!(axsec, y5, py5, label="-", color=pick_color(5))
+    # scatter!(axsec, y6, py6, label="-", color=pick_color(6))
+    # scatter!(axsec, y7, py7, label="-", color=pick_color(7))
+    # scatter!(axsec, y8, py8, label="-", color=pick_color(8))
+    display(fsec)
+end
+
+v1 = [-0.1, 0.5]
+u1 = lift(v1,E,p)
+t1 = 100000
+phix = get_traj_and_map(u1, t1; dt=20)
+for i in 100:3:1000
+    xx(i, i+3, phix)
+end
+xx(70, 74, phix)
 # ==================================================
 #   obtain periodic orbits from 1, 2, 3
 # ==================================================
