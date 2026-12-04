@@ -172,6 +172,17 @@ projected on $(x, y)$-Plane
   z-index: 5;
   pointer-events: none;
 }
+/* Level-1 headings (tops of vertical stacks, standalone slides): give its h1 the look and
+   layout of the h2 titles on the other visualisation slides. */
+.reveal .slides section.hh-viz-slide > h1 {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+  font-size: var(--r-heading2-size);
+  text-align: left;
+}
+.reveal .slides section.hh-viz-slide:has(> h1) :is(.left-text-box, .text-box) { top: 4.2em; }
+.reveal .slides section.hh-viz-slide:has(> h1) .right-text-box { top: 7.2em; }
 .reveal .hh-viz {
   position: absolute;
   inset: 0;
@@ -513,10 +524,8 @@ $j$ the number of crossing
 <script type="module" src="return-map-viz.js"></script>
 ```
 
----
-
-
-## Monodromy Matrix {.hh-viz-slide}
+<!-- Level-1 heading: orbit A is the top of a vertical stack; B and C are below (↓). -->
+# Monodromy Matrix {.hh-viz-slide}
 
 ::: {.left-text-box}
 
@@ -532,13 +541,13 @@ period $\tau$
 - $\operatorname{det} M = 1$
 - eigenvalues: *pairs of inverse* ($\alpha_1\cdot\alpha_2=1$)
 - flow direction + energy conservation: $\alpha_{1,2} = 1$
-- lyapunov exponent: $\lambda = \frac{1}{\tau} \ln |\alpha_i|$
+- lyapunov exponent: $\tau \lambda = \text{max}(\ln |\alpha_i|)_{i\in[1,4]}$
 
 :::
 
 ```{=html}
 <div class="hh-viz">
-  <canvas id="hh-monodromy-plot" class="hh-viz-canvas" role="img"
+  <canvas id="hh-monodromy-plot-A" class="hh-viz-canvas hh-monodromy-plot" data-orbit="A" role="img"
           aria-label="Real and imaginary parts of the two monodromy eigenvalues for orbit A versus energy"></canvas>
   <div class="hh-viz-legend hh-monodromy-legend" aria-label="Monodromy eigenvalue legend">
     <span><i class="hh-legend-line hh-mono-red"></i>Re(α₁)</span>
@@ -547,7 +556,7 @@ period $\tau$
     <span><i class="hh-legend-line hh-mono-blue hh-mono-imag"></i>Im(α₂)</span>
   </div>
   <div class="hh-viz-controls">
-    <p id="hh-monodromy-status" class="hh-viz-status" role="status" aria-live="polite">Loading eigenvalue data…</p>
+    <p id="hh-monodromy-status-A" class="hh-viz-status hh-monodromy-status" role="status" aria-live="polite">Loading eigenvalue data…</p>
   </div>
 </div>
 <style>
@@ -561,17 +570,59 @@ period $\tau$
   border-radius: 0;
 }
 </style>
+<!-- One script for all three plots (orbits A, B, C). -->
 <script type="module" src="monodromy-viz.js"></script>
+```
+
+## Monodromy Matrix {.hh-viz-slide}
+
+```{=html}
+<div class="hh-viz">
+  <canvas id="hh-monodromy-plot-B" class="hh-viz-canvas hh-monodromy-plot" data-orbit="B" role="img"
+          aria-label="Real and imaginary parts of the two monodromy eigenvalues for orbit B versus energy"></canvas>
+  <div class="hh-viz-legend hh-monodromy-legend" aria-label="Monodromy eigenvalue legend">
+    <span><i class="hh-legend-line hh-mono-red"></i>Re(α₁)</span>
+    <span><i class="hh-legend-line hh-mono-red hh-mono-imag"></i>Im(α₁)</span>
+    <span><i class="hh-legend-line hh-mono-blue"></i>Re(α₂)</span>
+    <span><i class="hh-legend-line hh-mono-blue hh-mono-imag"></i>Im(α₂)</span>
+  </div>
+  <div class="hh-viz-controls">
+    <p id="hh-monodromy-status-B" class="hh-viz-status hh-monodromy-status" role="status" aria-live="polite">Loading eigenvalue data…</p>
+  </div>
+</div>
+```
+
+## Monodromy Matrix {.hh-viz-slide}
+
+```{=html}
+<div class="hh-viz">
+  <canvas id="hh-monodromy-plot-C" class="hh-viz-canvas hh-monodromy-plot" data-orbit="C" role="img"
+          aria-label="Real and imaginary parts of the two monodromy eigenvalues for orbit C versus energy"></canvas>
+  <div class="hh-viz-legend hh-monodromy-legend" aria-label="Monodromy eigenvalue legend">
+    <span><i class="hh-legend-line hh-mono-red"></i>Re(α₁)</span>
+    <span><i class="hh-legend-line hh-mono-red hh-mono-imag"></i>Im(α₁)</span>
+    <span><i class="hh-legend-line hh-mono-blue"></i>Re(α₂)</span>
+    <span><i class="hh-legend-line hh-mono-blue hh-mono-imag"></i>Im(α₂)</span>
+  </div>
+  <div class="hh-viz-controls">
+    <p id="hh-monodromy-status-C" class="hh-viz-status hh-monodromy-status" role="status" aria-live="polite">Loading eigenvalue data…</p>
+  </div>
+</div>
 ```
 
 
 
-## Two confined point charges {.hh-viz-slide}
+
+<!-- Level-1 heading: a horizontal slide of its own (no vertical children). -->
+# Two confined point charges {.hh-viz-slide}
  
 ::: {.left-text-box}
 **Hamiltonian**
 
 $$\begin{align}H = \frac{p_L^2}{2} &+ \frac{p_R^2}{2}\\ +& U_{int}(|x_R - x_L|) \end{align}$$
+
+
+consider $m=1$
 
 
 **The model**
@@ -584,9 +635,9 @@ $$U_{int}(r) = \frac{C}{r}, \qquad r = |x_2 - x_1|$$
 
 **Units**
 
-- Energy $E$ in $[C/L]$
+- Energy $E$ in $[|C|/L]$
 - length $x$ in $[L]$
-
+- time $t$ in $[\sqrt(m L^3/|C|)]$
 :::
  
 ```{=html}
@@ -731,8 +782,7 @@ add(svg, "text", { class: "tc-small", x: inset.cx, y: ay - 10 }, LABELS.insetGap
 </script>
 ```
  
----
- 
+<!-- Scans I–III form one vertical stack. -->
 # Section scan I {.hh-viz-slide}
  
 ::: {.left-text-box}
@@ -740,6 +790,7 @@ add(svg, "text", { class: "tc-small", x: inset.cx, y: ay - 10 }, LABELS.insetGap
  
 $x_L = 0$; snapshot of $(x_R, p_R)$.
 
+$ \le $
 
 **Rescaling of phase space**
 $$\begin{align}H &\to \tilde H=\mu H \\\begin{pmatrix}p_L\\ p_R \\ x_L \\ x_R\end{pmatrix}&\to\begin{pmatrix}\tilde p_L\\ \tilde p_R \\ \tilde x_L \\ \tilde x_R \end{pmatrix}= \begin{pmatrix}\sqrt{\mu} p_L\\ \sqrt{\mu} p_R \\  \tfrac1\mu x_L \\ \tfrac1\mu x_R\end{pmatrix}\end{align}$$
@@ -769,17 +820,6 @@ $$\begin{align}H &\to \tilde H=\mu H \\\begin{pmatrix}p_L\\ p_R \\ x_L \\ x_R\en
 </div>
 <style>
 .reveal .tc-swatch-crossing { background: rgb(190, 196, 206); }
-/* Scan I is the top of a vertical stack (level-1 heading): give its h1 the look and
-   layout of the h2 titles on the other visualisation slides. */
-.reveal .slides section.hh-viz-slide > h1 {
-  position: relative;
-  z-index: 5;
-  pointer-events: none;
-  font-size: var(--r-heading2-size);
-  text-align: left;
-}
-.reveal .slides section.hh-viz-slide:has(> h1) :is(.left-text-box, .text-box) { top: 4.2em; }
-.reveal .slides section.hh-viz-slide:has(> h1) .right-text-box { top: 7.2em; }
 </style>
 ```
  
@@ -846,7 +886,8 @@ $x_R \in (x_L, L]$ for every $E$; $|p_R|$ grows like $\sqrt{2mE}$.
  
  
 
-## sticky trajectory {.hh-viz-slide}
+<!-- Level-1 heading, so it is not part of the scan stack. -->
+# sticky trajectory {.hh-viz-slide}
 
 ```{=html}
 <div class="hh-viz">

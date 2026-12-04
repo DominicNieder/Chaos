@@ -66,7 +66,7 @@ save_trajectory_data(solreg, pathreg; format=:json)
 # chaotic
 v1 = [-0.9, 0.0]  # [-0.1, 0.0]
 u1 = lift(v1,E,p)
-t1 = 100000
+t1 = 10000
 # regular
 v2 = [0.312, 0.0]
 u2 = lift(v2,E,p)
@@ -98,7 +98,7 @@ u8 = lift(v8,E,p)
 t8 = 500
 
 
-sol1 = get_traj_and_map(u1, t1; dt=0.01)
+sol1 = get_traj_and_map(u1, t1; dt=0.1)
 sol2 = get_traj_and_map(u2, t2; dt=0.01)
 sol3 = get_traj_and_map(u3, t4; dt=0.01)
 sol4 = get_traj_and_map(u4, t4; dt=0.01)

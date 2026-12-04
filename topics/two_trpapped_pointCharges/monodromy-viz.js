@@ -1,6 +1,15 @@
+// =====================================================================================
+// Slides "Monodromy Matrix" (vertical stack: orbit A, B, C).
+//
+// Draws one plot into every <canvas class="hh-monodromy-plot" data-orbit="X">,
+// with data from data/henon-heiles/presentation/monodromy/orbit_X_eigs.json.
+// The status line is the .hh-monodromy-status inside the same .hh-viz.
+// =====================================================================================
+
 import { insetsFor, onSlide, revealScale, whenReveal } from "./hh-scene.js";
 
-const DATA_URL = new URL("../../data/henon-heiles/presentation/monodromy/orbit_A_eigs.json", import.meta.url);
+const dataUrl = orbit =>
+  new URL(`../../data/henon-heiles/presentation/monodromy/orbit_${orbit}_eigs.json`, import.meta.url);
 const SERIES = [
   { key: "real1", color: "#e07a7a", dashed: false },
   { key: "imag1", color: "#e07a7a", dashed: true },
@@ -9,7 +18,12 @@ const SERIES = [
 ];
 const TEXT_COLOR = "#e8ebf0";
 const GRID_COLOR = "rgba(201, 211, 227, 0.2)";
-const FONT = "15px sans-serif";
+const TICK_FONT = "15px sans-serif";
+const TITLE_FONT = "bold 17px sans-serif";   // as the panel titles on the sticky slide
+
+// Axis names in the style of the other slides (serif, 20 px; [text, italic?] pieces).
+const X_LABEL = [["E", true]];
+const Y_LABEL = [["Re ", false], ["α", true], [",  Im ", false], ["α", true]];
 
 function niceStep(value) {
   const magnitude = 10 ** Math.floor(Math.log10(value));
@@ -19,27 +33,48 @@ function niceStep(value) {
 
 function formatTick(value, step) {
   const digits = Math.max(0, Math.ceil(-Math.log10(step)));
-  const text = value.toFixed(digits);
-  return text.includes(".") ? text.replace(/0+$/, "").replace(/\.$/, "") : text;
+  let text = value.toFixed(digits);
+  if (text.includes(".")) text = text.replace(/0+$/, "").replace(/\.$/, "");
+  if (/^-0$/.test(text)) text = "0";
+  return text.replace("-", "−");                    // typographic minus, as on the other slides
 }
 
-function validateData(data) {
-  if (!Array.isArray(data?.series)) throw new Error("Monodromy data has no series array.");
+/** Axis name centred at (x, y); pieces are [text, italic]. */
+function drawLabel(context, parts, x, y) {
+  const font = italic => `${italic ? "italic " : ""}20px serif`;
+  let total = 0;
+  for (const [text, italic] of parts) {
+    context.font = font(italic);
+    total += context.measureText(text).width;
+  }
+  context.textAlign = "left";
+  context.textBaseline = "middle";
+  context.fillStyle = TEXT_COLOR;
+  let cursor = x - total / 2;
+  for (const [text, italic] of parts) {
+    context.font = font(italic);
+    context.fillText(text, cursor, y);
+    cursor += context.measureText(text).width;
+  }
+}
+
+function validateData(data, orbit) {
+  if (!Array.isArray(data?.series)) throw new Error(`Orbit ${orbit}: monodromy data has no series array.`);
   for (const { key } of SERIES) {
     const series = data.series.find(item => item.label === key);
     if (!series || !Array.isArray(series.x) || !Array.isArray(series.y) ||
         series.x.length === 0 || series.x.length !== series.y.length ||
         !series.x.every(Number.isFinite) || !series.y.every(Number.isFinite)) {
-      throw new Error(`Monodromy data series "${key}" is missing or invalid.`);
+      throw new Error(`Orbit ${orbit}: monodromy data series "${key}" is missing or invalid.`);
     }
   }
   return data;
 }
 
-async function loadData() {
-  const response = await fetch(DATA_URL);
-  if (!response.ok) throw new Error(`Could not load Orbit A eigenvalues (${response.status}).`);
-  return validateData(await response.json());
+async function loadData(orbit) {
+  const response = await fetch(dataUrl(orbit));
+  if (!response.ok) throw new Error(`Could not load Orbit ${orbit} eigenvalues (${response.status}).`);
+  return validateData(await response.json(), orbit);
 }
 
 function prepareCanvas(canvas) {
@@ -59,15 +94,15 @@ function prepareCanvas(canvas) {
   return { context, width, height };
 }
 
-function draw(context, plot, data) {
+function draw(context, plot, data, title) {
   const allX = data.series.flatMap(series => series.x);
   const allY = data.series.flatMap(series => series.y);
   const xDataMin = Math.min(...allX);
   const xDataMax = Math.max(...allX);
   const yDataMin = Math.min(...allY);
   const yDataMax = Math.max(...allY);
-  const xPadding = (xDataMax - xDataMin) * 0.04;
-  const yPadding = (yDataMax - yDataMin) * 0.06;
+  const xPadding = (xDataMax - xDataMin) * 0.04 || 1;
+  const yPadding = (yDataMax - yDataMin) * 0.06 || 1;
   const xMin = xDataMin - xPadding;
   const xMax = xDataMax + xPadding;
   const yMin = yDataMin - yPadding;
@@ -78,7 +113,7 @@ function draw(context, plot, data) {
   const mapY = value => plot.top + plot.height - (value - yMin) * plot.height / (yMax - yMin);
 
   context.save();
-  context.font = FONT;
+  context.font = TICK_FONT;
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.lineWidth = 1;
@@ -139,26 +174,29 @@ function draw(context, plot, data) {
   context.restore();
   context.setLineDash([]);
 
-  context.font = "italic 17px sans-serif";
+  // Plot title and axis names
+  context.font = TITLE_FONT;
   context.textAlign = "center";
-  context.textBaseline = "top";
-  context.fillText("E [C/L]", plot.left + plot.width / 2, plot.top + plot.height + 42);
+  context.textBaseline = "bottom";
+  context.fillStyle = TEXT_COLOR;
+  context.fillText(title, plot.left + plot.width / 2, plot.top - 10);
+  drawLabel(context, X_LABEL, plot.left + plot.width / 2, plot.top + plot.height + 46);
   context.save();
-  context.translate(plot.left - 64, plot.top + plot.height / 2);
+  context.translate(plot.left - 58, plot.top + plot.height / 2);
   context.rotate(-Math.PI / 2);
-  context.textBaseline = "top";
-  context.fillText("Re(α), Im(α)", 0, 0);
+  drawLabel(context, Y_LABEL, 0, 0);
   context.restore();
   context.restore();
 }
 
-function initializeMonodromy() {
-  const canvas = document.querySelector("#hh-monodromy-plot");
-  const status = document.querySelector("#hh-monodromy-status");
-  if (!canvas || !status) return;
+function initializeMonodromy(canvas) {
+  const orbit = canvas.dataset.orbit;
   const container = canvas.closest(".hh-viz");
+  const status = container?.querySelector(".hh-monodromy-status");
+  if (!orbit || !status) return;
   const insets = insetsFor(container);
   let data = null;
+  let loading = null;
   let frame = 0;
 
   function render() {
@@ -170,25 +208,25 @@ function initializeMonodromy() {
     const inset = insets();
     const plot = {
       left: inset.left + 76,
-      top: inset.top + 18,
+      top: inset.top + 34,                          // room for the plot title
       width: width - inset.left - inset.right - 100,
-      height: height - inset.top - inset.bottom - 100,
+      height: height - inset.top - inset.bottom - 116,
     };
     if (plot.width < 80 || plot.height < 80) return;
-    draw(context, plot, data);
+    draw(context, plot, data, `orbit ${orbit}`);
   }
   const scheduleRender = () => {
     if (!frame) frame = requestAnimationFrame(render);
   };
   const load = () => {
-    if (data) return;
-    loadData().then(loaded => {
+    loading ??= loadData(orbit).then(loaded => {
       data = loaded;
-      status.textContent = "Orbit A monodromy eigenvalues.";
+      status.textContent = `Orbit ${orbit} monodromy eigenvalues.`;
       scheduleRender();
     }).catch(error => {
       console.error(error);
       status.textContent = error.message;
+      loading = null;                               // retry on the next visit
     });
   };
 
@@ -197,4 +235,4 @@ function initializeMonodromy() {
   onSlide(canvas, { onEnter: load });
 }
 
-initializeMonodromy();
+document.querySelectorAll("canvas.hh-monodromy-plot").forEach(initializeMonodromy);
