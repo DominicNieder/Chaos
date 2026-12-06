@@ -1,0 +1,88 @@
+### To do!
+
+
+---
+
+
+# Ergodic hypothesis and statistical mechanics: reading guide
+
+As of 7 December 2026
+
+## How to use this guide
+
+Read the sources in the order of their numbers. Start with the short overviews, then the core treatments, then the debate, and read the original papers last, once you know what to look for in them.
+
+- **Page numbers** are the printed pages of the published version. For arXiv preprints they are the PDF pages of the cited arXiv version. Uffink's pages come from the running headers and can be off by one at a section boundary.
+- **Keys** in square brackets are the entry keys in `ergodic-foundations.bib`.
+- **★** marks the sources most useful for the talk on regular-to-chaotic transitions.
+
+## Tier 1: overviews (read first)
+
+These three sources give the whole story, from Boltzmann to KAM and Khinchin, in about 50 pages.
+
+| # | Source | What to read | Why |
+| --- | --- | --- | --- |
+| 1 | Moore 2015, *PNAS* [Moore2015] | All 5 pages (1907–1911) | History from Boltzmann through the Ehrenfests' quasi-ergodic hypothesis to Birkhoff and von Neumann; defines metric transitivity |
+| 2 | Chibbaro, Rondoni, Vulpiani 2014 [ChibbaroRondoniVulpiani2014] | §2.1 Boltzmann's grand vision; §2.2 Beyond the mathematical limitations of ergodic theory | A physicist's map: measurement as a time average, time scales, FPU, many degrees of freedom |
+| 3 ★ | Baldovin, Gradenigo, Vulpiani, Zanghì 2025 [Baldovin2025] | §1.2 The ergodic hypothesis, pp. 16–22; §2 FPUT, KAM and time scales, pp. 23–28; §3.1 Chaos and KAM tori: the threshold problem, p. 30; §3.4 Khinchin's approach, pp. 37–39; §3.6 Conclusions, p. 41 | The most complete modern review. §3.1 is directly about energy thresholds for chaos, the theme of your talk. Skip chapters 5–7 (quantum) unless you want the link to ETH (§6.1.6, p. 87) |
+
+## Tier 2: core treatments
+
+Uffink is the reference to cite for history and concepts; Khinchin is the classic alternative to the ergodic programme; Frigg sums up the critique.
+
+| # | Source | What to read | Why |
+| --- | --- | --- | --- |
+| 4 ★ | Uffink 2007, *Compendium* (book chapter) [Uffink2007] | §1.4 Statistical mechanics, pp. 928–931; §4.1 Early work: Stoßzahlansatz and ergodic hypothesis, from p. 952; §6.1 Ergodic theory, pp. 1005–1010, including "Problems" (do metrically transitive systems exist? infinite times; measure zero), pp. 1009–1010; §6.2 Mixing, K and Bernoulli systems, pp. 1011–1016; §6.3 Khinchin's approach and the thermodynamic limit, from p. 1017 | The standard scholarly account. §6.1–6.2 place ergodicity in the ergodic hierarchy, which links it to chaos. Optional: §5 Gibbs, pp. 992–1005 |
+| 5 | Khinchin 1949, *Mathematical Foundations of Statistical Mechanics* (book) [Khinchin1949] | Preface and Introduction (historical sketch); ch. II Geometry and kinematics of the phase space (Liouville, Birkhoff); ch. III Ergodic problem; pp. 41–43, the "methodological paradox"; ch. VII The foundation of thermodynamics. Skim ch. IV–V (probability, central limit theorem) | The original "many degrees of freedom instead of ergodicity" argument, with a complete proof of Birkhoff's theorem. Chapter page ranges not verified |
+| 6 | Frigg 2008, *A Field Guide* (book chapter, arXiv:0804.0399) [Frigg2008] | §2.4 The Ergodicity Programme, pp. 30–37 (ergodic theory, promises, problems); §3.3.2 Khinchin's programme and the thermodynamic limit | A systematic philosopher's list of what ergodicity does and does not explain. Pages are the arXiv PDF |
+
+## Tier 3: the debate
+
+These papers argue whether ergodicity explains equilibrium at all; read them whole, they are short.
+
+| # | Source | What to read | Why |
+| --- | --- | --- | --- |
+| 7 ★ | Lebowitz 1993, *Physics Today* [Lebowitz1993PT] | All, pp. 32–38. Optional follow-up: *Physica A* 194, 1–27 [Lebowitz1993Physica] | Typicality and Boltzmann entropy: equilibrium without ergodicity, and why few-degree-of-freedom systems are different |
+| 8 | Earman & Rédei 1996 [EarmanRedei1996] | All, pp. 63–78 | The standard critique: ergodicity is both too strong and too weak |
+| 9 | Frigg & Werndl 2011 [FriggWerndl2011] | All, pp. 628–652 (or arXiv:1310.1717) | Epsilon-ergodicity; argues that objections based on KAM are beside the point |
+| 10 | Vranas 1998 [Vranas1998] | All, pp. 688–708 | Origin of epsilon-ergodicity; its references include work on the statistical mechanics of Hénon–Heiles oscillators |
+| 11 | Lavis 2005 [Lavis2005] | §1 Introduction | Optional: the three levels (dynamic, statistical, thermodynamic) and Boltzmann vs. Gibbs equilibrium |
+
+## Tier 4: primary sources (read last)
+
+The originals are short but dense; read them when you want to quote or check what was actually claimed.
+
+| # | Source | What to read | Why |
+| --- | --- | --- | --- |
+| 12 ★ | Birkhoff 1931, two notes in *PNAS* 17 [Birkhoff1931recurrence, Birkhoff1931] | First *Proof of a Recurrence Theorem for Strongly Transitive Systems*, pp. 650–655; then *Proof of the Ergodic Theorem*, pp. 656–660 | The pointwise ergodic theorem. Birkhoff says the second proof parallels the first, so read them in this order |
+| 13 | von Neumann 1932, *PNAS* 18 [vonNeumann1932] | Introduction, then skim; pp. 70–82 | The mean ergodic theorem, built on Koopman's operator method |
+| 14 | Koopman 1931, *PNAS* 17 [Koopman1931] | All, pp. 315–318 | Hamiltonian flow as unitary operators on Hilbert space, the tool behind von Neumann's proof |
+| 15 | Birkhoff 1932, *Bull. AMS* 38 [Birkhoff1932] | From p. 361 | A lecture to mathematicians and physicists: the theorem's physical meaning in plain words |
+| 16 | Ehrenfest & Ehrenfest 1911; English 1959 [Ehrenfest1911, Ehrenfest1959] | §10a (the ergodic hypothesis and doubts about ergodic systems); notes 98–99 on the quasi-ergodic hypothesis | Where the names "ergodic" and "quasi-ergodic" took their modern meaning |
+| 17 | Plancherel 1913; Rosenthal 1913 [Plancherel1913, Rosenthal1913] | In English with Brush's introduction [Brush1971], pp. 287–298 | The two impossibility proofs: Rosenthal via Brouwer's topology, Plancherel via measure theory |
+| 18 | Boltzmann 1871, *Wiener Berichte* 63 [Boltzmann1871b] | §1, from p. 679 (free scan on zobodat.at); earlier form in [Boltzmann1868] | Boltzmann's own formulation, in German |
+
+## Optional reading and slide references
+
+- **Lucente, Baldovin, Gradenigo, Vulpiani 2026** [Lucente2026]: Khinchin's ergodicity tested in harmonic chains and the Toda model; the closest link to FPUT.
+- **Castiglione et al. 2008, *Chaos and Coarse Graining in Statistical Mechanics*** (book) [Castiglione2008]: the chapter "Foundation of statistical mechanics and dynamical systems".
+- **Falasco, Saggiorato, Vulpiani 2014** [Falasco2014]: a short informal introduction to chaos, coarse graining and statistical laws.
+- **Gallavotti 2016** [Gallavotti2016]: historical perspective with appendices commenting on the original papers.
+- **Brush 1967** [Brush1967]: the history of statistical mechanics 1845–1915.
+- **For the slides:** Fermi, Pasta, Ulam, Tsingou 1955 [FPU1955]; Lorenz 1963 [Lorenz1963]; Hénon & Heiles 1964 [HenonHeiles1964].
+
+## Short path (about 60 pages)
+
+If time is tight, these five give enough to present and defend the slide on statistical mechanics:
+
+1. Moore 2015, all (#1)
+2. Baldovin et al. 2025, §1.2–§3.1, pp. 16–30 (#3)
+3. Uffink 2007, §6.1, pp. 1005–1010 (#4)
+4. Lebowitz 1993, *Physics Today*, all (#7)
+5. Birkhoff 1931, *Proof of the Ergodic Theorem*, pp. 656–660 (#12)
+
+## Sources
+
+Bibliographic data and tables of contents were checked against these pages: [Baldovin et al., arXiv:2411.08709](https://arxiv.org/pdf/2411.08709) · [Uffink, Compendium (PDF)](https://isidore.co/misc/Physics%20papers%20and%20books/Philosophy%20&%20History/Philosophy%20of%20Physics%20book/13.pdf) · [Frigg, Field Guide, arXiv:0804.0399](https://arxiv.org/pdf/0804.0399) · [Moore 2015 (PMC)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4343160) · [Chibbaro et al. (PhilSci Archive)](https://philsci-archive.pitt.edu/11052/) · [Birkhoff, recurrence theorem record](https://www.scilit.net/publications/8b2fc600acc4cd4ff0029f23cb5244c6) · [von Neumann 1932 record](https://scilit.com/publications/10a781c96c35030560980c9fcbec647c) · [Frigg & Werndl (PhilArchive)](https://philarchive.org/archive/FRIETB) · [Lucente et al., arXiv:2609.20433](https://arxiv.org/pdf/2609.20433) · [Boltzmann 1871 scan](https://www.zobodat.at/pdf/SBAWW_63_2_0679-0711.pdf) · [Brush 1971 record](https://scilit.net/publications/e78c79ce1c9f2d3f309bfb1fdfe62fb6) · [Khinchin, Dover record](https://libcat.library.tamu.edu/Record/in00000316847/Description)
+
+### Lost Wonderers Thoughts:
