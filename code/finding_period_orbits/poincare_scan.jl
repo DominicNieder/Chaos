@@ -254,6 +254,5 @@ save_orbits_json(as_orbit_table(img), joinpath(scan_dir, "scan.json"))   # origi
 # Tpar(r) = (s = orbits[(orbits.str .== r.parent), :]; s.T[argmin(abs.(s.E .- r.E))])
 # bif_clean = filter(r -> abs(r.T - Tpar(r)) > 1e-3 * r.T, bif.branches)
 
-save_orbits_json(orbits, joinpath(scan_dir, "scan.json"))
 save_background_chunks(bg, joinpath(scan_dir, "background"); format = :bin,
                        box = (-0.51, 1.01, -0.58, 0.58))

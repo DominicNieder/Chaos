@@ -11,7 +11,8 @@ supervisor:
   - "Dr. B. Zumer, Prof. Dr. A. Buchleitner"
 context: "QOS-Seminar, Universität Freiburg"
 # title-logo: images/uni-logo.svg
-# title-figure: images/poincare.png
+title-figure: ../../pic/tc-section-E-1.0047.png
+title-figure-caption: "Surface of section $(x_R, p_R)$ at $E=-1.0047$"
 
 resources:
   - images/
@@ -30,35 +31,8 @@ format:
 ---
 
 
-## Determinism is not predictability
 
-:::: {.columns}
-::: {.column width="55%"}
-Lorenz (1963): three ODEs, a toy model of convection
-
-$$
-\begin{aligned}
-\dot x &= \sigma (y - x)\\
-\dot y &= x(\rho - z) - y\\
-\dot z &= xy - \beta z
-\end{aligned}
-$$
-
-::: {.fragment}
-- fully deterministic, yet nearby states separate:
-  $|\delta \mathbf{x}(t)| \sim |\delta \mathbf{x}_0|\, e^{\lambda t}$, $\lambda \approx 0.9$
-- 10× better initial data → only $\ln 10/\lambda \approx 2.5$ time units longer forecast
-:::
-:::
-
-::: {.column width="45%"}
-![](../../pic/lorenz.png){fig-alt="Lorenz attractor, x–z projection"}
-
-[$\sigma = 10,\ \rho = 28,\ \beta = 8/3$]{.fig-note}
-:::
-::::
-
-## Why statistical mechanics needs dynamics {.ergodic-equation-slide}
+<!-- ## Why statistical mechanics needs dynamics {.ergodic-equation-slide}
 
 <div class="ergodic-equation">
 
@@ -78,7 +52,7 @@ $$
   text-align: center;
   font-size: 1.45em;
 }
-</style>
+</style> -->
 
 
 ## roadmap {.hh-viz-slide}
@@ -600,94 +574,63 @@ $j$ the number of crossing
 <script type="module" src="return-map-viz.js"></script>
 ```
 
-<!-- Level-1 heading: orbit A is the top of a vertical stack; B and C are below (↓). -->
-# Monodromy Matrix {.hh-viz-slide}
+<!-- Lyapunov exponents for all three periodic orbits on one slide. -->
+# Lyapunov Exponents {.hh-viz-slide}
 
 ::: {.left-text-box}
 
-**Monodromy** 
+**Monodromy**
 
-*periodic orbit* $u(\tau)=u_0$ 
+*periodic orbit* $u(\tau)=u_0$
 
 period $\tau$
+:::
 
-
-**Symplectic:** 
+ 
+::: {.hh-viz-slide style="top: 11em"}
+**Symplectic:**
 
 - $\operatorname{det} M = 1$
 - eigenvalues: *pairs of inverse* ($\alpha_1\cdot\alpha_2=1$)
 - flow direction + energy conservation: $\alpha_{1,2} = 1$
-- lyapunov exponent: $\tau \lambda = \text{max}(\ln |\alpha_i|)_{i\in[1,4]}$
+- Lyapunov exponent: $\lambda = \frac{1}{\tau}\max_{i\in[1,4]} \ln |\alpha_i|$
 
 :::
 
 ```{=html}
-<div class="hh-viz">
-  <canvas id="hh-monodromy-plot-A" class="hh-viz-canvas hh-monodromy-plot" data-orbit="A" role="img"
-          aria-label="Real and imaginary parts of the two monodromy eigenvalues for orbit A versus energy"></canvas>
-  <div class="hh-viz-legend hh-monodromy-legend" aria-label="Monodromy eigenvalue legend">
-    <span><i class="hh-legend-line hh-mono-red"></i>Re(α₁)</span>
-    <span><i class="hh-legend-line hh-mono-red hh-mono-imag"></i>Im(α₁)</span>
-    <span><i class="hh-legend-line hh-mono-blue"></i>Re(α₂)</span>
-    <span><i class="hh-legend-line hh-mono-blue hh-mono-imag"></i>Im(α₂)</span>
+<section class="hh-monodromy">
+  <div class="hh-two-col">
+    <div class="hh-col-left">
+      <!-- existing monodromy slide content goes here -->
+    </div>
+    <div class="hh-col-right">
+      <img src="data/henon-heiles/presentation/monodromy/lyapunov_ABC.png"
+           alt="Lyapunov exponent α versus E for orbits A, B and C">
+    </div>
   </div>
-  <div class="hh-viz-controls">
-    <p id="hh-monodromy-status-A" class="hh-viz-status hh-monodromy-status" role="status" aria-live="polite">Loading eigenvalue data…</p>
-  </div>
-</div>
+</section>
+```
+
 <style>
-.reveal .hh-monodromy-legend { max-width: 70%; }
-.reveal .hh-monodromy-legend .hh-mono-red { color: #e07a7a; background: #e07a7a; }
-.reveal .hh-monodromy-legend .hh-mono-blue { color: #3f86c6; background: #3f86c6; }
-.reveal .hh-monodromy-legend .hh-mono-imag {
-  height: 0;
-  background: none;
-  border-top: 2px dashed currentColor;
-  border-radius: 0;
+.reveal .hh-monodromy { height: 100%; }
+.reveal .hh-monodromy .hh-two-col {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  height: 100%;
+}
+.reveal .hh-monodromy .hh-col-left  { flex: 55 1 0; min-width: 0; }
+.reveal .hh-monodromy .hh-col-right { flex: 45 1 0; min-width: 0; }
+.reveal .hh-monodromy .hh-col-right img {
+  display: block;
+  width: 100%;
+  max-height: 85vh;
+  object-fit: contain;
+  margin: 0;
+  border: none;
+  box-shadow: none;
 }
 </style>
-<!-- One script for all three plots (orbits A, B, C). -->
-<script type="module" src="monodromy-viz.js"></script>
-```
-
-## Monodromy Matrix {.hh-viz-slide}
-
-```{=html}
-<div class="hh-viz">
-  <canvas id="hh-monodromy-plot-B" class="hh-viz-canvas hh-monodromy-plot" data-orbit="B" role="img"
-          aria-label="Real and imaginary parts of the two monodromy eigenvalues for orbit B versus energy"></canvas>
-  <div class="hh-viz-legend hh-monodromy-legend" aria-label="Monodromy eigenvalue legend">
-    <span><i class="hh-legend-line hh-mono-red"></i>Re(α₁)</span>
-    <span><i class="hh-legend-line hh-mono-red hh-mono-imag"></i>Im(α₁)</span>
-    <span><i class="hh-legend-line hh-mono-blue"></i>Re(α₂)</span>
-    <span><i class="hh-legend-line hh-mono-blue hh-mono-imag"></i>Im(α₂)</span>
-  </div>
-  <div class="hh-viz-controls">
-    <p id="hh-monodromy-status-B" class="hh-viz-status hh-monodromy-status" role="status" aria-live="polite">Loading eigenvalue data…</p>
-  </div>
-</div>
-```
-
-## Monodromy Matrix {.hh-viz-slide}
-
-```{=html}
-<div class="hh-viz">
-  <canvas id="hh-monodromy-plot-C" class="hh-viz-canvas hh-monodromy-plot" data-orbit="C" role="img"
-          aria-label="Real and imaginary parts of the two monodromy eigenvalues for orbit C versus energy"></canvas>
-  <div class="hh-viz-legend hh-monodromy-legend" aria-label="Monodromy eigenvalue legend">
-    <span><i class="hh-legend-line hh-mono-red"></i>Re(α₁)</span>
-    <span><i class="hh-legend-line hh-mono-red hh-mono-imag"></i>Im(α₁)</span>
-    <span><i class="hh-legend-line hh-mono-blue"></i>Re(α₂)</span>
-    <span><i class="hh-legend-line hh-mono-blue hh-mono-imag"></i>Im(α₂)</span>
-  </div>
-  <div class="hh-viz-controls">
-    <p id="hh-monodromy-status-C" class="hh-viz-status hh-monodromy-status" role="status" aria-live="polite">Loading eigenvalue data…</p>
-  </div>
-</div>
-```
-
-
-
 
 <!-- Level-1 heading: a horizontal slide of its own (no vertical children). -->
 # Two confined point charges {.hh-viz-slide}
@@ -859,35 +802,8 @@ add(svg, "text", { class: "tc-small", x: inset.cx, y: ay - 10 }, LABELS.insetGap
 ```
 
 
-## Time evolution in the boxes {.hh-viz-slide}
 
-```{=html}
-<style>
-  .tc-traj { display: flex; flex-direction: column; gap: .4em; height: 85%; }
-  .tc-traj-panels { flex: 1; display: grid; grid-template-columns: 3fr 2fr; gap: 1.5em; min-height: 0; }
-  .tc-traj canvas { width: 100%; height: 100%; display: block; }
-  .tc-traj-controls { display: flex; align-items: center; gap: .8em; font-size: .55em; }
-  .tc-traj-slider { flex: 1; }
-  .tc-traj-play { font: inherit; padding: .1em .6em; cursor: pointer; }
-  .tc-sw { display: inline-block; width: 1.4em; height: .25em; vertical-align: middle; margin-right: .3em; }
-</style>
-<div class="tc-traj" data-traj-src="data/two-boxed-charges/presentation/trajectory/traj_E-0.5.json">
-  <div class="tc-traj-panels">
-    <canvas class="tc-traj-time" role="img" aria-label="Positions x_L and x_R against time, walls at −L, 0 and L"></canvas>
-    <canvas class="tc-traj-config" role="img" aria-label="Trajectory in configuration space (x_L, x_R)"></canvas>
-  </div>
-  <div class="tc-traj-controls">
-    <button class="tc-traj-play" aria-label="Play">▶</button>
-    <input class="tc-traj-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Time">
-    <output class="tc-traj-value">t = 0.00</output>
-    <span><i class="tc-sw" style="background:#5aa9e6"></i>x<sub>L</sub></span>
-    <span><i class="tc-sw" style="background:#f28e2b"></i>x<sub>R</sub></span>
-    <span class="tc-traj-status" role="status" aria-live="polite">Loading…</span>
-  </div>
-</div>
-```
 
- 
 <!-- Scans I–III form one vertical stack. -->
 # Section scan I {.hh-viz-slide}
  
@@ -933,12 +849,22 @@ $$\begin{align}H &\to \tilde H=\mu H \\\begin{pmatrix}p_L\\ p_R \\ x_L \\ x_R\en
  
 ::: {.left-text-box}
 **Reaching the outer wall**
+
+for $E= -\tfrac{C}{L}$, and again for $E=-\tfrac{C}{2L}$
  
-$x_R - x_L \le |C|/|E|$ reaches $L$ at $E = -|C|/L = -1$.
- 
-$E > -1$: the outer wall $x_R = L$ bounds the section; the boundary gets a vertical segment at $x_R = L$.
 :::
- 
+
+::: {.left-text-box style="top: 11em"}
+
+**regions of phase space:**
+
+appearence and disappearence of regular islands
+
+decrease of regular islands for increasing $E \to -0.3 C/L$
+
+:::
+
+
 ```{=html}
 <div class="hh-viz tc-scan" data-scan-dir="section_scan_range2/E_scan2" data-p-range="6">
   <canvas id="tc-scan-plot-2" class="hh-viz-canvas tc-scan-plot" role="img"
@@ -964,9 +890,11 @@ $E > -1$: the outer wall $x_R = L$ bounds the section; the boundary gets a verti
 ::: {.left-text-box}
 **Positive energy**
  
-$E > 0$: without walls the charges would separate; here the walls confine them.
+
+
+$E > 0$: the dynamics stay ergodic
  
-$x_R \in (x_L, L]$ for every $E$; $|p_R|$ grows like $\sqrt{2mE}$.
+
 :::
  
 ```{=html}
@@ -1019,30 +947,46 @@ $x_R \in (x_L, L]$ for every $E$; $|p_R|$ grows like $\sqrt{2mE}$.
 
 
 
-# Conclusion
+## Conclusion {.smaller}
 
 :::: {.columns}
-::: {.column width="50%"}
+::: {.column width="42%"}
 **What we did**
 
-- Surface of sections: from 4D phase space to a 2D map
-- Followed the periodic orbits A, B, C 
+- Model: two charges, each confined to its own box
+- Poincaré surfaces of section: 4D phase space → 2D map
+- Followed the periodic orbits A, B, C
 - Monodromy matrix → stability of each orbit
-
 :::
 
-::: {.column width="50%"}
+::: {.column width="58%"}
 **What we learned**
 
 - Phase space is **mixed**: regular islands in a chaotic sea
-- Island borders are **sticky**: chaotic orbits stay near them for a long time
-
+- Island borders are **sticky**: chaotic orbits linger near them
+- $E<-C/L$: a single stable periodic orbit; its island persists across energy shells
+- $-C/L\le E\le-0.3\,C/L$: orbits start to feel the additional wall → **strong perturbation**
+  - stable islands appear and vanish
+  - phase space becomes increasingly ergodic
+- $E\ge-0.3\,C/L$: only **chaotic dynamics** remains
 :::
 ::::
 
 ::: {.fragment}
 **Periodic orbits are the skeleton of the dynamics.**
 :::
+
+:::: {.columns}
+::: {.column width="33%"}
+![$E=-2$](../../pic/sec_example_I.png){height="190px"}
+:::
+::: {.column width="33%"}
+![$E=-0.39843$](../../pic/sec_example_II.png){height="190px"}
+:::
+::: {.column width="33%"}
+![$E=1$](../../pic/sec_example_III.png){height="190px"}
+:::
+::::
 
 ::: notes
 Bring it back to the question from the history slide: when and how does a system go from regular to chaotic motion?
@@ -1054,52 +998,49 @@ In both models the phase space is mixed, and the borders of the islands are stic
 Last line: everything we saw is organised by periodic orbits. That sentence is the bridge to the outlook, because in quantum mechanics this becomes literally true.
 :::
 
-## Outlook: the quantum two-charge box
+## Outlook: the quantum two-charge box {.smaller}
 
-::: {.columns}
-::: {.column width="48%"}
-**1 · Single-particle states**
+::: {.quantum-box}
+**Product basis**
 
-For each hard-wall box, \(i\in\{L,R\}\):
-
+Solve the two one-particle box problems separately:
 $$
-\hat H_i=-\frac{\hbar^2}{2}\frac{\partial^2}{\partial x_i^2},
-\qquad
-\psi_{i,n}(0)=\psi_{i,n}(L)=0
+\hat H_L|\psi_{L,n}\rangle = \epsilon_{L,n}|\psi_{L,n}\rangle,\qquad
+\hat H_R|\psi_{R,m}\rangle = \epsilon_{R,m}|\psi_{R,m}\rangle
 $$
 
-The orthonormal box states are
+Combine their states into a basis for the coupled system:
+$$
+\mathcal H=\mathcal H_L\otimes\mathcal H_R,\qquad
+|\Psi_{nm}\rangle=|\psi_{L,n}\rangle\otimes|\psi_{R,m}\rangle
+$$
 
+**Add the interaction**
+
+The Coulomb coupling
 $$
-\psi_{i,n}(x_i)=\sqrt{\frac{2}{L}}\sin\left(\frac{n\pi x_i}{L}\right),
-\qquad n=1,\ldots,N_{\max}.
+V_{\text{int}}(x_L,x_R)=\frac{C}{|x_R-x_L|}
 $$
+becomes a finite matrix in the product basis. Truncating to $N$ states per box gives:
+$$
+\big(\hat V_{\text{int}}\big)_{nm,kl}
+=\langle\Psi_{nm}|V_{\text{int}}|\Psi_{kl}\rangle
+$$
+
+**Diagonalize the finite matrix** to obtain the coupled quantum energy levels.
 :::
 
-::: {.column width="52%"}
-**2 · Coupled two-particle system**
-
-Use the product basis
-
-$$
-\mathcal H=\mathcal H_L\otimes\mathcal H_R,
-\qquad
-\lvert\Psi_{nm}\rangle
-=\lvert\psi_{L,n}\rangle\otimes\lvert\psi_{R,m}\rangle.
-$$
-
-The interaction \(V_{\mathrm{int}}=C/|x_R-x_L|\) becomes a matrix:
-
-$$
-(\hat V_{\mathrm{int}}^{(N)})_{nm,kl}
-=\langle\Psi_{nm}\lvert V_{\mathrm{int}}\rvert\Psi_{kl}\rangle.
-$$
-
-$$
-\hat H_N=\hat H_L\otimes\mathbb I
-+\mathbb I\otimes\hat H_R+\hat V_{\mathrm{int}}^{(N)},
-\qquad
-\hat U_N(t)=e^{-i\hat H_Nt/\hbar}.
-$$
-:::
-:::
+<style>
+/* Same look as .left-text-box / .text-box on the visualisation slides */
+.reveal .quantum-box {
+  box-sizing: border-box;
+  width: 50%;
+  margin-top: 1em;
+  padding: 0.5em 0.9em;
+  border-radius: 0.5em;
+  background: rgba(10, 12, 16, 0.6);
+  text-align: left;
+}
+.reveal .quantum-box p { margin: 0.35em 0; }
+.reveal .quantum-box .math.display { margin: 0.3em 0; }
+</style>

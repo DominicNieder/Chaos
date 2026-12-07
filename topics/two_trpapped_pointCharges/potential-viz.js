@@ -22,7 +22,7 @@
 
 import {
   THREE, animate, attachRotation, clamp, createLineMaterial, createPointMaterial,
-  createPolyline, createView, insetsFor, loadManifest, onSlide, registerSlideKey,
+  createPolyline, createView, insetsFor, onSlide, registerSlideKey,
 } from "./hh-scene.js";
 
 // ---- 1. Settings: everything you might want to tune ------------------------------------
@@ -33,7 +33,7 @@ const SETTINGS = {
   contourLevels: [0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.14],
   showEscapeContour: true, // contour at the saddle energy (V = 1/6 for λ = 1)
   energyRange: [0.005, 0.25],
-  defaultEnergy: 0.1342,   // replaced by the energy from manifest.json if available
+  defaultEnergy: 0.012,
   // Negative elevation = looking from slightly above, with V pointing up on screen.
   defaultCamera: { azimuth: 0.0, elevation: -0.55, zoom: 1 },
   couplingAnimationMs: 1200,
@@ -158,9 +158,6 @@ async function initializePotentialSlide() {
   // 4b. State of the slide.
   let coupling = 0;          // λ: start with the harmonic potential
   let energy = SETTINGS.defaultEnergy;
-  try {
-    energy = (await loadManifest()).energy ?? energy;       // same E as the trajectories
-  } catch { /* no data needed for this slide – keep the default */ }
 
   // 4c. Surface mesh on a polar grid (rings × spokes). Heights are filled in later.
   const RINGS = 70;

@@ -149,8 +149,13 @@ li input[type="checkbox"].task-list-item-checkbox {
   }
  
   .title-figure {
+    display: block;
+    max-width: 100%;
     max-height: 480px;
+    width: auto;
+    height: auto;
     margin: 0;
+    object-fit: contain;
   }
  
   .title-figure-caption {

@@ -7,7 +7,8 @@
 //
 // Shown per energy:
 //   • background crossings of 15 trajectories (seeded on the segments AB, AC, CB)
-//   • the periodic orbits A, B, C and satellites: ● elliptic, × hyperbolic
+//   • the periodic orbits A, B, C and their symmetry images (A', A'', …, same colour):
+//     ● stable, × unstable
 //   • the section boundary ½p_y² + V(0, y) = E (open above E_esc = 1/6)
 //
 // Data (written from Julia, section_scan.jl):
@@ -19,14 +20,15 @@
 // Controls: scroll = next/previous E (Shift: ×10) · Ctrl + scroll = zoom ·
 //           drag = pan · double-click = reset view · [ / ] = previous/next E.
 // =====================================================================================
-
+ 
 import { drawSectionMapAxes } from "./axis-indicator.js";
 import { clamp, insetsFor, onSlide, registerSlideKey, revealScale, whenReveal } from "./hh-scene.js";
 import { buildCapGeometry } from "./hh-energy.js";
-
+ 
 // ---- 1. Settings ---------------------------------------------------------------------
 const SETTINGS = {
   radius: 10,                    // sections kept loaded on each side of the current one
+  initialEnergy: 0.05805,        // select the nearest available scan energy on load
   fitToEnergy: true,             // true: zoom follows the section boundary of the current E
   fitMargin: 0.04,               // free space around the boundary (fraction of its size)
   fitEasing: 0.25,               // 0…1 per frame: how fast the frame follows (1 = jump)
@@ -37,11 +39,10 @@ const SETTINGS = {
   orbitLineWidth: 1.8,           // stroke of ×
   families: { A: "#7ec8c8", B: "#f48484", C: "#e8c97d" },
   familyDefault: "#9ed07a",
-  colorByPair: true,             // background coloured by its seed segment (legend button)
   pairColors: { AB: "rgba(174,135,247,0.6)", AC: "rgba(126,168,232,0.6)", CB: "rgba(240,165,107,0.6)" },
   singleColor: "rgba(200,205,215,0.5)",
   // Long trajectories started next to an unstable orbit (pair "U" + orbit name, e.g. "UB"):
-  // drawn in the colour of that orbit, always (also with "Colour by segment" off).
+  // drawn in the colour of that orbit, always.
   unstableAlpha: 0.7,
   boundary: { color: "#e8ebf0", lineWidth: 1.6, samples: 256 },
   labelFont: "bold 16px sans-serif",
@@ -59,6 +60,7 @@ const SETTINGS = {
     labelFont: "14px sans-serif",
   },
   labelColor: "#e8ebf0",
+  labelImages: true,
 };
 const ESCAPE_ENERGY = 1 / 6;
 // ---- Where the data is: paths relative to data/henon-heiles/presentation/ -------------
@@ -68,14 +70,15 @@ const DATA = {
 };
 const dataBase = new URL("../../data/henon-heiles/presentation/", import.meta.url);
 const backgroundRoot = new URL(DATA.backgroundDir.replace(/\/?$/, "/"), dataBase);
-
+const OMITTED_BACKGROUND_PAIR = /^UA''(?:_\d+)?$/;
+ 
 // ---- 2. Small helpers --------------------------------------------------------------------
 async function fetchJson(url, name) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Could not load ${name} (${response.status}).`);
   return response.json();
 }
-
+ 
 /** Index of the entry of the sorted array `values` closest to x. */
 function nearest(values, x) {
   let low = 0;
@@ -87,9 +90,9 @@ function nearest(values, x) {
   }
   return Math.abs(values[low] - x) <= Math.abs(values[high] - x) ? low : high;
 }
-
+ 
 const V0 = y => 0.5 * y * y - (y * y * y) / 3;          // V(0, y)
-
+ 
 /**
  * The section boundary at x = 0 as polylines of { y, py } points.
  * Below E_esc: the closed curve (outline of the cut face, as on the Poincaré-map slide).
@@ -120,26 +123,29 @@ function sectionBoundary(energy, yMax) {
   const lower = upper.map(p => ({ y: p.y, py: -p.py })).reverse();
   return [{ points: [...lower, ...upper], closed: false }];
 }
-
+ 
+/** Family of an orbit name: the leading letters ("C'" → "C", "A''_2" → "A", "A.1/4.1" → "A"). */
+const baseName = name => name.match(/^[A-Za-z]+/)?.[0] ?? name;
+ 
 /** Colour of the long trajectory near unstable orbit `name` (e.g. "B" or "A.1/4.1"). */
 function unstableColor(name) {
-  const hex = SETTINGS.families[name.split(".")[0]] ?? SETTINGS.familyDefault;
+  const hex = SETTINGS.families[baseName(name)] ?? SETTINGS.familyDefault;
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${SETTINGS.unstableAlpha})`;
 }
-
+ 
 /** Nice grid spacing: the smallest 1, 2, 5 × 10ⁿ that is at least `minimum`. */
 function niceStep(minimum) {
   const magnitude = 10 ** Math.floor(Math.log10(minimum));
   return [1, 2, 5, 10].map(f => f * magnitude).find(step => step >= minimum * (1 - 1e-9));
 }
-
+ 
 function formatTick(value, step) {
   const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
   const text = (Math.abs(value) < step * 1e-6 ? 0 : value).toFixed(digits);
   return text.replace("-", "−");
 }
-
+ 
 /** Regular (y, p_y) grid over `rect` (CSS px); minor lines fade in with the zoom. */
 function drawGrid(context, rect, { sx, sy, scale, toY, toPy }) {
   const g = SETTINGS.grid;
@@ -149,7 +155,7 @@ function drawGrid(context, rect, { sx, sy, scale, toY, toPy }) {
   const yRange = [toY(rect.left), toY(rect.right)];
   const pRange = [toPy(rect.bottom), toPy(rect.top)];
   const isMultiple = (v, step) => Math.abs(v / step - Math.round(v / step)) < 1e-6;
-
+ 
   context.save();
   context.beginPath();
   context.rect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
@@ -164,7 +170,7 @@ function drawGrid(context, rect, { sx, sy, scale, toY, toPy }) {
   };
   const alphaFor = value => (Math.abs(value) < minor * 1e-6 ? g.axisAlpha
     : isMultiple(value, major) ? g.majorAlpha : g.minorAlpha * minorFade);
-
+ 
   for (let i = Math.ceil(yRange[0] / minor); i * minor <= yRange[1]; i += 1) {
     const y = i * minor;
     const X = Math.round(sx(y)) + 0.5;
@@ -175,7 +181,7 @@ function drawGrid(context, rect, { sx, sy, scale, toY, toPy }) {
     const Y = Math.round(sy(py)) + 0.5;
     line(alphaFor(py), () => { context.moveTo(rect.left, Y); context.lineTo(rect.right, Y); });
   }
-
+ 
   // Labels of the major lines: along the bottom (y) and the left edge (p_y).
   context.fillStyle = `rgba(${g.rgb}, ${g.labelAlpha})`;
   context.font = g.labelFont;
@@ -195,7 +201,7 @@ function drawGrid(context, rect, { sx, sy, scale, toY, toPy }) {
   }
   context.restore();
 }
-
+ 
 function prepareCanvas(canvas) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -212,14 +218,14 @@ function prepareCanvas(canvas) {
   context.clearRect(0, 0, width, height);
   return { context, width, height };
 }
-
+ 
 // ---- 3. Loading (the only place that knows the file format) --------------------------------
 // background/index.json: { E: [...], files: [...], pairs: [...], box: {ylo, yhi, plo, phi}, qmax }
 // background/kkkk.bin, little-endian:
 //   ntraj::UInt32, (length::UInt32, pairIndex::UInt32) × ntraj, then (y, p_y)::UInt16 per point,
 //   quantised to the box: y = ylo + (yhi − ylo) · q / qmax.
 // scan.json: { families: { A: { E, y, py, T, trM }, …, "A.1/4.1": {…} } }
-
+ 
 class SectionCache {
   constructor(index) {
     this.index = index;
@@ -227,14 +233,14 @@ class SectionCache {
     this.promises = new Map();                            // k → Promise<trajectories>
     this.ready = new Map();                               // k → trajectories
   }
-
+ 
   async load(k) {
     const name = this.index.files[k];
     const response = await fetch(new URL(name, this.base));
     if (!response.ok) throw new Error(`Could not load ${DATA.backgroundDir}${name} (${response.status}).`);
     return this.decode(await response.arrayBuffer());
   }
-
+ 
   decode(buffer) {
     const view = new DataView(buffer);
     const count = view.getUint32(0, true);
@@ -246,6 +252,10 @@ class SectionCache {
     for (let t = 0; t < count; t += 1) {
       const length = view.getUint32(4 + 8 * t, true);
       const pair = this.index.pairs[view.getUint32(8 + 8 * t, true)];
+      if (OMITTED_BACKGROUND_PAIR.test(pair)) {
+        offset += 4 * length;
+        continue;
+      }
       const points = new Float32Array(2 * length);
       for (let i = 0; i < length; i += 1, offset += 4) {
         points[2 * i] = ylo + sy * view.getUint16(offset, true);
@@ -261,7 +271,7 @@ class SectionCache {
     }
     return trajectories;
   }
-
+ 
   get(k) {
     if (!this.promises.has(k)) {
       const promise = this.load(k).then(trajectories => {
@@ -273,9 +283,9 @@ class SectionCache {
     }
     return this.promises.get(k);
   }
-
+ 
   peek(k) { return this.ready.get(k) ?? null; }
-
+ 
   /** Load k first, then its neighbours outwards; forget everything further away. */
   focus(k) {
     const current = this.get(k);
@@ -289,20 +299,23 @@ class SectionCache {
     return current;
   }
 }
-
+ 
 function readFamilies(scan) {
   return Object.entries(scan?.families ?? {}).map(([name, f]) => {
     const order = f.E.map((_, i) => i).sort((a, b) => f.E[a] - f.E[b]);
     const pick = values => (values ? order.map(i => values[i]) : null);
+    const base = baseName(name);
     return {
       name,
-      satellite: name.includes("."),
-      color: SETTINGS.families[name.split(".")[0]] ?? SETTINGS.familyDefault,
+      base,
+      satellite: name !== base,
+      original: name === base,                           // A, B, C (not A', C', A''_2, …)
+      color: SETTINGS.families[base] ?? SETTINGS.familyDefault,
       E: pick(f.E), y: pick(f.y), py: pick(f.py), T: pick(f.T), trM: pick(f.trM),
     };
   });
 }
-
+ 
 // ---- 4. The slide ------------------------------------------------------------------------------
 async function initializeSectionScan() {
   // 4a. Elements of this slide (ids/classes from slides.qmd).
@@ -314,8 +327,8 @@ async function initializeSectionScan() {
   const container = canvas.closest(".hh-viz");
   const legend = container.querySelector(".hh-scan-legend");
   const insets = insetsFor(container);
-
-
+ 
+ 
   // 4b. Data: index and orbits now (small); background sections when the slide is shown.
   const [index, scan] = await Promise.all([
     fetchJson(new URL("index.json", backgroundRoot), `${DATA.backgroundDir}index.json`),
@@ -331,7 +344,7 @@ async function initializeSectionScan() {
     .sort((a, b) => a.satellite - b.satellite || a.name.localeCompare(b.name));
   // An orbit is shown if it lies within half a section step of the current energy.
   const tolerance = total > 1 ? 0.5 * (energies[total - 1] - energies[0]) / (total - 1) : Infinity;
-
+ 
   // View bounds. fitToEnergy: follow the section boundary of the current E (the region
   // grows with E); otherwise one fixed frame for all energies.
   const { ylo, yhi, plo, phi } = index.box;
@@ -347,7 +360,7 @@ async function initializeSectionScan() {
   };
   const largest = sectionBoundary(Math.min(energies[total - 1], ESCAPE_ENERGY - 1e-9), yhi)[0]?.points ?? [];
   const fixedBounds = withMargin(extent([...largest, { y: ylo, py: plo }, { y: yhi, py: phi }]));
-
+ 
   function targetBounds(E) {
     if (!SETTINGS.fitToEnergy) return fixedBounds;
     // Above E_esc the region is open: show it up to the furthest background point.
@@ -355,33 +368,24 @@ async function initializeSectionScan() {
     return points.length ? withMargin(extent(points)) : fixedBounds;
   }
   let bounds = null;                                       // shown bounds, eased towards the target
-
+ 
   // 4c. Legend.
-  let colorByPair = SETTINGS.colorByPair;
   if (legend) {
     const swatch = color => `<i class="hh-legend-swatch" style="background: ${color}"></i>`;
     legend.innerHTML =
-      families.filter(f => !f.satellite).map(f => `<span>${swatch(f.color)}${f.name}</span>`).join("") +
-      `<span>${swatch("currentColor")}elliptic</span>` +
-      `<span><b style="font-size: 1.1em; line-height: 1">×</b>hyperbolic</span>` +
+      families.filter(f => f.original).map(f => `<span>${swatch(f.color)}${f.name}</span>`).join("") +
+      `<span>${swatch("currentColor")}stable</span>` +
+      `<span><b style="font-size: 1.1em; line-height: 1">×</b>unstable</span>` +
       `<span><i class="hh-legend-line" style="background: ${SETTINGS.boundary.color}"></i>Section boundary</span>` +
-      (index.pairs.some(pair => pair.startsWith("U")) ? "<span>· · · near unstable orbit</span>" : "") +
-      `<button type="button" class="hh-toggle-pairs" aria-pressed="${colorByPair}">Colour by segment</button>`;
-    const button = legend.querySelector(".hh-toggle-pairs");
-    button.addEventListener("click", () => {
-      colorByPair = !colorByPair;
-      button.setAttribute("aria-pressed", String(colorByPair));
-      button.blur();                                       // keep the arrow keys for reveal.js
-      render();
-    });
+      (index.pairs.some(pair => pair.startsWith("U")) ? "<span>· · · near unstable orbit</span>" : "");
   }
-
+ 
   // 4d. Drawing.
   const view = { zoom: 1, panX: 0, panY: 0 };
-  let k = 0;                     // index.E is sorted ascending; start at the lowest energy
+  let k = nearest(energies, SETTINGS.initialEnergy);
   let loading = false;
   let frame = 0;
-
+ 
   function draw() {
     frame = 0;
     const prepared = prepareCanvas(canvas);
@@ -416,7 +420,7 @@ async function initializeSectionScan() {
     const middleY = inset.top + (height - inset.top - inset.bottom) / 2;
     const sx = y => middleX + view.panX + (y - centerY) * scale;
     const sy = py => middleY + view.panY - (py - centerPy) * scale;
-
+ 
     // Soft coordinate grid in the figure area.
     if (SETTINGS.grid.show) {
       drawGrid(context, {
@@ -424,20 +428,20 @@ async function initializeSectionScan() {
       }, { sx, sy, scale, toY: X => centerY + (X - middleX - view.panX) / scale,
            toPy: Y => centerPy - (Y - middleY - view.panY) / scale });
     }
-
+ 
     // Background crossings.
     const trajectories = cache.peek(k);
     if (trajectories) {
       const size = SETTINGS.backgroundPointSize;
       for (const { pair, points } of trajectories) {
         context.fillStyle = pair.startsWith("U") ? unstableColor(pair.slice(1))
-          : colorByPair ? SETTINGS.pairColors[pair] ?? SETTINGS.singleColor : SETTINGS.singleColor;
+          : SETTINGS.pairColors[pair] ?? SETTINGS.singleColor;
         for (let i = 0; i < points.length; i += 2) {
           context.fillRect(sx(points[i]) - size / 2, sy(points[i + 1]) - size / 2, size, size);
         }
       }
     }
-
+ 
     // Section boundary.
     const yEdge = centerY + (width - middleX - view.panX) / scale;       // right edge of the canvas
     for (const { points, closed } of sectionBoundary(E, Math.max(yEdge, bounds.y[1]))) {
@@ -448,7 +452,7 @@ async function initializeSectionScan() {
       context.lineWidth = SETTINGS.boundary.lineWidth;
       context.stroke();
     }
-
+ 
     // Periodic orbits at this energy.
     const shown = [];
     context.font = SETTINGS.labelFont;
@@ -478,19 +482,21 @@ async function initializeSectionScan() {
         context.fill();
         context.globalAlpha = 1;
       }
-      context.fillStyle = SETTINGS.labelColor;
-      context.fillText(f.name, x + r + 4, y - 4);
+      if (f.original || SETTINGS.labelImages) {
+        context.fillStyle = SETTINGS.labelColor;
+        context.fillText(f.name, x + r + 4, y - 4);
+      }
       shown.push({ f, j, trace, elliptic });
     }
-
+ 
     context.save();
     context.translate(Math.max(0, inset.left - 24), 0);   // axis arrows at the figure's corner
     drawSectionMapAxes(context, height - inset.bottom + 50);   // arrows just above the controls bar
     context.restore();
-
+ 
     // Text under the slider.
-    const orbitText = shown.filter(s => !s.f.satellite).map(({ f, j, trace, elliptic }) =>
-      `${f.name}: T = ${f.T[j].toFixed(3)}${!Number.isFinite(trace) ? ", stability unknown (no tr M)" : elliptic ? ", elliptic" : ", hyperbolic"}`).join(" · ");
+    const orbitText = shown.filter(s => s.f.original).map(({ f, j, trace, elliptic }) =>
+      `${f.name}: T = ${f.T[j].toFixed(3)}${!Number.isFinite(trace) ? ", stability unknown (no tr M)" : elliptic ? ", stable" : ", unstable"}`).join(" · ");
     status.textContent = loading
       ? "Loading section…"
       : `${orbitText}${orbitText ? " — " : ""}` +
@@ -498,7 +504,7 @@ async function initializeSectionScan() {
         "Scroll: change E (Shift ×10) · Ctrl + scroll: zoom · drag: pan.";
   }
   const render = () => { if (!frame) frame = requestAnimationFrame(draw); };
-
+ 
   function setSection(next) {
     k = clamp(Math.round(next), 0, total - 1);
     slider.value = String(k);
@@ -516,13 +522,13 @@ async function initializeSectionScan() {
         });
     }
   }
-
+ 
   // 4e. Controls.
   slider.min = "0";
   slider.max = String(total - 1);
   slider.step = "1";
   slider.addEventListener("input", () => setSection(Number(slider.value)));
-
+ 
   let wheel = 0;
   canvas.addEventListener("wheel", event => {
     event.preventDefault();
@@ -545,7 +551,7 @@ async function initializeSectionScan() {
       wheel = 0;
     }
   }, { passive: false });
-
+ 
   let dragPosition;
   canvas.addEventListener("pointerdown", event => {
     if (event.button !== 0) return;
@@ -567,15 +573,15 @@ async function initializeSectionScan() {
   canvas.addEventListener("lostpointercapture", endDrag);
   canvas.addEventListener("dblclick", () => { Object.assign(view, { zoom: 1, panX: 0, panY: 0 }); render(); });
   canvas.style.cursor = "grab";
-
+ 
   registerSlideKey(canvas, { keyCode: 221, key: "]", description: "Next energy (section scan)" },
     () => setSection(k + 1));
   registerSlideKey(canvas, { keyCode: 219, key: "[", description: "Previous energy (section scan)" },
     () => setSection(k - 1));
-
+ 
   new ResizeObserver(render).observe(canvas);
   whenReveal().then(reveal => reveal?.on("resize", render));
-
+ 
   // 4f. Background sections are fetched only once the slide is shown.
   let started = false;
   onSlide(canvas, {
@@ -587,7 +593,7 @@ async function initializeSectionScan() {
   slider.value = String(k);
   render();
 }
-
+ 
 initializeSectionScan().catch(error => {
   console.error(error);
   const status = document.querySelector("#hh-section-scan-status");
