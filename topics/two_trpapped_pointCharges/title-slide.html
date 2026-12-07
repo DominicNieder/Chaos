@@ -1,0 +1,19 @@
+<section id="title-slide" class="quarto-title-block center">
+  $if(title-logo)$<img src="$title-logo$" class="title-logo">$endif$
+  <h1 class="title">$title$</h1>
+  $if(subtitle)$<p class="subtitle">$subtitle$</p>$endif$
+  <div class="title-grid">
+    <div class="title-meta">
+      $for(by-author)$<p class="author">$by-author.name.literal$</p>$endfor$
+      $if(supervisor)$<p class="supervisor">Supervisor: $for(supervisor)$$supervisor$$sep$, $endfor$</p>$endif$
+      $if(context)$<p class="context">$context$</p>$endif$
+      $if(date)$<p class="date">$date$</p>$endif$
+    </div>
+    $if(title-figure)$
+    <figure class="title-figure-box">
+      <img src="$title-figure$" class="title-figure">
+      $if(title-figure-caption)$<figcaption class="title-figure-caption">$title-figure-caption$</figcaption>$endif$
+    </figure>
+    $endif$
+  </div>
+</section>

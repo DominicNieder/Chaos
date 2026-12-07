@@ -24,6 +24,10 @@ const SHELL_TOGGLE_MS = 300;
 const ENTRY_ELEVATION = VIEW_3D.elevation;
 const ENTRY_ROTATION_MS = 1400;
 const ZVC_COLOR = "#9aa3b2";
+const MAX_LONG_POINTS = 50000;     // cap on points drawn when the timeline skips to the long run
+ 
+// Last drawn index of a long trajectory (capped at MAX_LONG_POINTS points).
+const longLastIndex = entry => Math.min(entry.file.count, MAX_LONG_POINTS) - 1;
  
 const configCanvas = document.querySelector("#hh-configuration-plot");
 const configBackgroundCanvas = document.querySelector("#hh-configuration-background");
@@ -115,7 +119,7 @@ async function initialize() {
   const configCamera = { azimuth: 0, elevation: 0, zoom: 1 };
   const threeDCamera = { azimuth: 0.0, elevation: -0.55, zoom: 1 } // { ...VIEW_3D };
   const threeD = buildView(threeDCanvas, threeDCamera, { withShell: true });
-
+ 
   // Draw the configuration-space projection on separate 2D canvas layers. DOM
   // paint order guarantees the chaotic path is above the regular path.
   const configContainer = configCanvas.closest(".hh-viz");
@@ -134,7 +138,7 @@ async function initialize() {
     plotBounds.minY = Math.min(plotBounds.minY, fitPoints[index + 1]);
     plotBounds.maxY = Math.max(plotBounds.maxY, fitPoints[index + 1]);
   }
-
+ 
   function drawTrajectory2D(context, entry, lastIndex, opacity, lineWidth) {
     const positions = entry.file.positions;
     const inset = plotInsets();
@@ -151,7 +155,7 @@ async function initialize() {
     const worldCenterY = (plotBounds.minY + plotBounds.maxY) / 2;
     const toX = x => centerX + (x - worldCenterX) * scale;
     const toY = y => centerY - (y - worldCenterY) * scale;
-
+ 
     context.globalAlpha = opacity;
     context.strokeStyle = entry.color;
     context.lineWidth = lineWidth;
@@ -163,7 +167,7 @@ async function initialize() {
       context.lineTo(toX(positions[3 * index]), toY(positions[3 * index + 1]));
     }
     context.stroke();
-
+ 
     context.globalAlpha = 1;
     const markerIndex = lastIndex * 3;
     context.beginPath();
@@ -174,7 +178,7 @@ async function initialize() {
     context.strokeStyle = "#fff";
     context.stroke();
   }
-
+ 
   function drawConfigurationPlot() {
     const width = configContainer.clientWidth;
     const height = configContainer.clientHeight;
@@ -189,7 +193,7 @@ async function initialize() {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.clearRect(0, 0, width, height);
     }
-
+ 
     const inset = plotInsets();
     const axisWidth = axisCanvas.clientWidth;
     const axisHeight = axisCanvas.clientHeight;
@@ -201,7 +205,7 @@ async function initialize() {
     axisContext.clearRect(0, 0, axisWidth, axisHeight);
     axisContext.translate(18, 0);
     drawCameraAxes(axisContext, axisHeight, configCamera, { z: "" });
-
+ 
     const availableWidth = Math.max(width - inset.left - inset.right, 10);
     const availableHeight = Math.max(height - inset.top - inset.bottom, 10);
     const scale = Math.min(
@@ -226,10 +230,10 @@ async function initialize() {
     backgroundContext.closePath();
     backgroundContext.stroke();
     backgroundContext.globalAlpha = 1;
-
+ 
     const duration = progress >= 1 ? "long" : "short";
     const countFor = entry => duration === "long"
-      ? entry.file.count - 1
+      ? longLastIndex(entry)
       : Math.floor(clamp(progress, 0, 1) * (entry.file.count - 1));
     const regular = sets[duration].find(entry => entry.kind === "regular");
     const chaotic = sets[duration].find(entry => entry.kind === "chaotic");
@@ -247,7 +251,7 @@ async function initialize() {
       );
     }
   }
-
+ 
   const plotResizeObserver = new ResizeObserver(drawConfigurationPlot);
   plotResizeObserver.observe(configContainer);
   whenReveal().then(reveal => reveal?.on("resize", drawConfigurationPlot));
@@ -260,7 +264,7 @@ async function initialize() {
         const visible = key === duration;
         line.visible = visible && lineVisibility(target);
         const count = entry.file.count;
-        const last = key === "long" || progress >= 1 ? count - 1 : Math.floor(clamp(progress, 0, 1) * (count - 1));
+        const last = key === "long" || progress >= 1 ? longLastIndex(entry) : Math.floor(clamp(progress, 0, 1) * (count - 1));
         line.setDrawCount(last + 1);
         const { marker } = target.markers[key][index];
         marker.visible = visible && line.visible;
@@ -273,7 +277,11 @@ async function initialize() {
   }
  
   function currentTimeLabel() {
-    if (progress >= 1) return `t = ${formatTick(sets.long[0].file.meta.tEnd)} a.u.`;
+    if (progress >= 1) {
+      const { file } = sets.long[0];
+      const fraction = file.count > 1 ? longLastIndex(sets.long[0]) / (file.count - 1) : 1;
+      return `t = ${formatTick(file.meta.tEnd * fraction)} a.u.`;
+    }
     return `t = ${formatTick(progress * sets.short[0].file.meta.tEnd)} a.u.`;
   }
  

@@ -1,30 +1,30 @@
 /*-- scss:defaults --*/
-
+ 
 // Fonts
 $font-family-sans-serif: "Inter", system-ui, sans-serif;
 $font-family-monospace: "JetBrains Mono", "Fira Code", monospace;
 $headings-font-family: "Inter", system-ui, sans-serif;
-
+ 
 // Colors — dark background, creamy text
 $body-bg: #1a1a1a;
 $body-color: #f8f2e0;
 $headings-color: #f9f8f6;
 $link-color: #f48484;
 $code-color: #ae87f7;
-
+ 
 /*-- scss:rules --*/
-
+ 
 a:hover {
   color: #e8d9c0;
 }
-
+ 
 // Glossary hover/focus popovers — math inside renders via MathJax,
 // since this is plain DOM text, not a `title` attribute.
 .gloss-term {
   position: relative;
   border-bottom: 1px dotted $link-color;
   cursor: help;
-
+ 
   .gloss-tooltip {
     position: absolute;
     bottom: 125%;
@@ -47,7 +47,7 @@ a:hover {
     pointer-events: none;
     transition: opacity 0.15s ease, transform 0.15s ease;
   }
-
+ 
   &:hover .gloss-tooltip,
   &:focus .gloss-tooltip,
   &:focus-within .gloss-tooltip {
@@ -56,7 +56,7 @@ a:hover {
     transform: translateX(-50%) translateY(0);
   }
 }
-
+ 
 // Checkboxes — slim circle, text colour
 ul.task-list li input[type="checkbox"],
 li input[type="checkbox"].task-list-item-checkbox {
@@ -73,13 +73,13 @@ li input[type="checkbox"].task-list-item-checkbox {
   cursor: pointer !important;
   position: relative !important;
   top: 0.1em !important;
-
+ 
   &:checked {
     background-color: #1a1a1a !important;
     background-image: none !important;
     border-color: #f8f2e0 !important;
   }
-
+ 
   &:checked::after {
     content: "" !important;
     display: block !important;
@@ -93,22 +93,140 @@ li input[type="checkbox"].task-list-item-checkbox {
     transform: translate(-50%, -50%) !important;
   }
 }
-
+ 
 // Revealjs: slide refinements
 .reveal {
   font-size: 1.8rem;
-
+ 
   h1, h2, h3 {
     text-transform: none;
     letter-spacing: -0.02em;
   }
-
+ 
   .slide-number {
     font-size: 0.9rem;
     opacity: 0.6;
   }
-
+ 
   pre code {
     font-size: 0.85em;
   }
 }
+// Title slide (custom partial title-slide.html)
+#title-slide {
+  text-align: left;
+ 
+  .title-logo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 80px;
+    padding: 0.5em;                  // clear space around the logo
+    filter: brightness(0) invert(1); // official blue logo → white
+  }
+ 
+  .title {
+    font-size: 1.8em;
+    margin-top: 1em;
+    color: $headings-color;
+  }
+ 
+  .subtitle {
+    color: $body-color;
+    opacity: 0.85;
+  }
+ 
+  .title-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1em;
+    align-items: center;
+  }
+ 
+  .title-figure-box {
+    margin: 0;
+    text-align: center;
+  }
+ 
+  .title-figure {
+    max-height: 480px;
+    margin: 0;
+  }
+ 
+  .title-figure-caption {
+    font-size: 0.5em;
+    color: $body-color;
+    opacity: 0.6;
+  }
+ 
+  .author {
+    margin: 0;
+  }
+ 
+  .supervisor,
+  .context,
+  .date {
+    font-size: 0.7em;
+    color: $body-color;
+    opacity: 0.7;
+    margin: 0.2em 0;
+  }
+}
+ 
+// Timeline (intro slide): two columns, dot per entry,
+// purple = statistical mechanics milestones (.sm)
+.reveal .timeline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  column-gap: 2em;
+  margin-top: 0.5em;
+ 
+  .tl-item {
+    position: relative;
+    padding: 0 0 0.7em 1.2em;
+    border-left: 2px solid rgba($body-color, 0.25);
+ 
+    p {                 // year in its own column, wrapped text stays aligned
+      position: relative;
+      margin: 0;
+      padding-left: 4.8em;
+    }
+ 
+    &::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 0.45em;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: $link-color;
+    }
+ 
+    &.sm::before { background: $code-color; }
+  }
+ 
+  .tl-year {
+    position: absolute;
+    left: 0;
+    font-weight: 600;
+    color: $link-color;
+  }
+ 
+  .sm .tl-year { color: $code-color; }
+}
+ 
+.reveal .tl-legend {
+  font-size: 0.55em;
+  margin-right: 1.5em;
+  color: $link-color;
+  &.sm { color: $code-color; }
+}
+ 
+.reveal .fig-note {
+  font-size: 0.6em;
+  opacity: 0.7;
+}
+ 

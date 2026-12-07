@@ -1,30 +1,99 @@
 ---
-title: "Two Confined Point-Charges"
-subtitle: "Classical Dynamical Systems"
-date: last-modified
+title: "Two Confined Charged Particles"
+subtitle: "An Analysis of Non-Linear  Classical Dynamical Systems"
+author:
+  - name: Dominic Nieder
+date: today
+date-format: "D MMMM YYYY"
+
+# own fields for the title-slide.html partial
+supervisor:
+  - "Dr. B. Zumer, Prof. Dr. A. Buchleitner"
+context: "QOS-Seminar, Universität Freiburg"
+# title-logo: images/uni-logo.svg
+# title-figure: images/poincare.png
+
+resources:
+  - images/
+
 format:
   revealjs:
-    theme: night
-    # footer: '<a href="index.html">Back to website</a>'
-    # Slide format matched to the projector (16:9). For 16:10 use height: 1000.
-    # Nothing else depends on these numbers.
+    theme: [dark, ../../styles/custom.scss]
+    template-partials:
+      - title-slide.html
+    slide-number: c/t          # "3 / 24"; use true for just "3"
+    show-slide-number: all     # also in PDF export; "speaker" = only in speaker view
     width: 1600
     height: 900
-    margin: 0
+    margin: 0.005
+    footer: "QOS Seminar"
 ---
+
+
+## Determinism is not predictability
+
+:::: {.columns}
+::: {.column width="55%"}
+Lorenz (1963): three ODEs, a toy model of convection
+
+$$
+\begin{aligned}
+\dot x &= \sigma (y - x)\\
+\dot y &= x(\rho - z) - y\\
+\dot z &= xy - \beta z
+\end{aligned}
+$$
+
+::: {.fragment}
+- fully deterministic, yet nearby states separate:
+  $|\delta \mathbf{x}(t)| \sim |\delta \mathbf{x}_0|\, e^{\lambda t}$, $\lambda \approx 0.9$
+- 10× better initial data → only $\ln 10/\lambda \approx 2.5$ time units longer forecast
+:::
+:::
+
+::: {.column width="45%"}
+![](../../pic/lorenz.png){fig-alt="Lorenz attractor, x–z projection"}
+
+[$\sigma = 10,\ \rho = 28,\ \beta = 8/3$]{.fig-note}
+:::
+::::
+
+## Why statistical mechanics needs dynamics {.ergodic-equation-slide}
+
+<div class="ergodic-equation">
+
+$$
+\lim_{T\to\infty} \frac{1}{T}\int_0^T A\big(\mathbf{x}(t)\big)\,dt \;=\; \int_{\Gamma_E} A \, d\mu_E
+$$
+
+</div>
+
+<style>
+.reveal .slides section.ergodic-equation-slide .ergodic-equation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 92%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: 1.45em;
+}
+</style>
+
 
 ## roadmap {.hh-viz-slide}
 
 ::: {.text-box .roadmap-list style="font-size: 1.0em"}
 
-1. Analytical methods (Hénon-Heiles model)
+1. Dynamical Systems & Analytical methods 
+   - introducing Hénon-Heiles Model
    - surface of section
    - return map
    - monodromy matrix
 2. Application: Two confined point charges
-   - understanding dynamics $\to$ phase space
-   - some bifurcations
-   - a sticky trajectory
+   - introducing the Model
+   - understanding the dynamics
+
 
 :::
 
@@ -131,7 +200,11 @@ below escape energy: $E_\text{esc} = \frac16$
 Solutions of Hamilton's equations 
 $$\begin{align}\dot u &= f(u) \\ \begin{pmatrix}\dot p_x \\ \dot p_y \\ \dot x \\ \dot y \end{pmatrix}&= \begin{pmatrix} -\partial H / \partial x \\ - \partial H / \partial y \\ \partial H / \partial p_x \\ \partial H / \partial p_y\end{pmatrix} \end{align}$$
 
+<br>
+
 initial condition $u_0=u(0)$
+
+<br>
 
 solution $u(t, u_0)=u(t) \in \mathbb{R}^4$ 
 
@@ -296,16 +369,18 @@ projected on $(x, y)$-Plane
 ::: {.left-text-box}
 **The energy shell**
 
-4 degrees of freeedom 
+**4** degrees of freeedom 
+
+<br>
 
 with conservation of energy: $H(p_x, p_y, x, y) = E$
 
 
-
 $\Rightarrow$ **3** degrees of freedom
 
+<br>
 
-$p_x  = \pm \sqrt{2m(E - V) - p_y^2}$
+$p_x  = \pm \sqrt{2(E - V) - p_y^2}$
 
 :::
 
@@ -337,7 +412,7 @@ $p_x  = \pm \sqrt{2m(E - V) - p_y^2}$
 ::: {.left-text-box}
 **Cutting the shell**
 
-The section-plane $x = c$ shows slices of trajectories field
+The section-plane $x = c$ 
 
 $\Rightarrow$ **2** degrees of freedom remain
 
@@ -413,15 +488,17 @@ Chaotic orbits: densly filled volume.
 **Scanning the energy**
 
 surface of section at $x = 0, p_x > 0$
+:::
+
+::: {.left-text-box style="top: 11em"}
+
+**2 regions of phase space:**
 
 
-2 regions of phase space:
+*ergodic*: densly fills the surface of section
 
 
-ergodic: *densly fills* the surface of section
-
-
-regular: *confined to curves* on the surface of section
+*regular*: confined to curves on the surface of section
 
 :::
 
@@ -453,7 +530,6 @@ regular: *confined to curves* on the surface of section
 **The return map**
 
 $$\begin{align} T: \Sigma &\to \Sigma \\ v &\to Tv\end{align}$$
-$$T:=u(t_{\text{return}})$$
 
 
 **find periodic orbit**
@@ -781,6 +857,36 @@ add(svg, "path", { class: "tc-arrow", d: `M${a2 - 10},${ay - h} L${a2},${ay} L${
 add(svg, "text", { class: "tc-small", x: inset.cx, y: ay - 10 }, LABELS.insetGap);
 </script>
 ```
+
+
+## Time evolution in the boxes {.hh-viz-slide}
+
+```{=html}
+<style>
+  .tc-traj { display: flex; flex-direction: column; gap: .4em; height: 85%; }
+  .tc-traj-panels { flex: 1; display: grid; grid-template-columns: 3fr 2fr; gap: 1.5em; min-height: 0; }
+  .tc-traj canvas { width: 100%; height: 100%; display: block; }
+  .tc-traj-controls { display: flex; align-items: center; gap: .8em; font-size: .55em; }
+  .tc-traj-slider { flex: 1; }
+  .tc-traj-play { font: inherit; padding: .1em .6em; cursor: pointer; }
+  .tc-sw { display: inline-block; width: 1.4em; height: .25em; vertical-align: middle; margin-right: .3em; }
+</style>
+<div class="tc-traj" data-traj-src="data/two-boxed-charges/presentation/trajectory/traj_E-0.5.json">
+  <div class="tc-traj-panels">
+    <canvas class="tc-traj-time" role="img" aria-label="Positions x_L and x_R against time, walls at −L, 0 and L"></canvas>
+    <canvas class="tc-traj-config" role="img" aria-label="Trajectory in configuration space (x_L, x_R)"></canvas>
+  </div>
+  <div class="tc-traj-controls">
+    <button class="tc-traj-play" aria-label="Play">▶</button>
+    <input class="tc-traj-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Time">
+    <output class="tc-traj-value">t = 0.00</output>
+    <span><i class="tc-sw" style="background:#5aa9e6"></i>x<sub>L</sub></span>
+    <span><i class="tc-sw" style="background:#f28e2b"></i>x<sub>R</sub></span>
+    <span class="tc-traj-status" role="status" aria-live="polite">Loading…</span>
+  </div>
+</div>
+```
+
  
 <!-- Scans I–III form one vertical stack. -->
 # Section scan I {.hh-viz-slide}
@@ -790,7 +896,7 @@ add(svg, "text", { class: "tc-small", x: inset.cx, y: ay - 10 }, LABELS.insetGap
  
 $x_L = 0$; snapshot of $(x_R, p_R)$.
 
-$ \le $
+$x_L \le L$
 
 **Rescaling of phase space**
 $$\begin{align}H &\to \tilde H=\mu H \\\begin{pmatrix}p_L\\ p_R \\ x_L \\ x_R\end{pmatrix}&\to\begin{pmatrix}\tilde p_L\\ \tilde p_R \\ \tilde x_L \\ \tilde x_R \end{pmatrix}= \begin{pmatrix}\sqrt{\mu} p_L\\ \sqrt{\mu} p_R \\  \tfrac1\mu x_L \\ \tfrac1\mu x_R\end{pmatrix}\end{align}$$
@@ -910,3 +1016,90 @@ $x_R \in (x_L, L]$ for every $E$; $|p_R|$ grows like $\sqrt{2mE}$.
 </div>
 <script type="module" src="sticky-viz.js"></script>
 ```
+
+
+
+# Conclusion
+
+:::: {.columns}
+::: {.column width="50%"}
+**What we did**
+
+- Surface of sections: from 4D phase space to a 2D map
+- Followed the periodic orbits A, B, C 
+- Monodromy matrix → stability of each orbit
+
+:::
+
+::: {.column width="50%"}
+**What we learned**
+
+- Phase space is **mixed**: regular islands in a chaotic sea
+- Island borders are **sticky**: chaotic orbits stay near them for a long time
+
+:::
+::::
+
+::: {.fragment}
+**Periodic orbits are the skeleton of the dynamics.**
+:::
+
+::: notes
+Bring it back to the question from the history slide: when and how does a system go from regular to chaotic motion?
+
+The Poincaré section made a 4D flow visible as a 2D map. Following A, B and C through the energy, the monodromy matrix told us at every energy whether an orbit is stable or unstable. Whenever the rotation number Θ/2π passes a rational value p/q, the orbit can bifurcate and a new chain of orbits is born; this is how islands appear, shrink and break up.
+
+In both models the phase space is mixed, and the borders of the islands are sticky, which is why some chaotic trajectories look regular for a long time.
+
+Last line: everything we saw is organised by periodic orbits. That sentence is the bridge to the outlook, because in quantum mechanics this becomes literally true.
+:::
+
+## Outlook: the quantum two-charge box
+
+::: {.columns}
+::: {.column width="48%"}
+**1 · Single-particle states**
+
+For each hard-wall box, \(i\in\{L,R\}\):
+
+$$
+\hat H_i=-\frac{\hbar^2}{2}\frac{\partial^2}{\partial x_i^2},
+\qquad
+\psi_{i,n}(0)=\psi_{i,n}(L)=0
+$$
+
+The orthonormal box states are
+
+$$
+\psi_{i,n}(x_i)=\sqrt{\frac{2}{L}}\sin\left(\frac{n\pi x_i}{L}\right),
+\qquad n=1,\ldots,N_{\max}.
+$$
+:::
+
+::: {.column width="52%"}
+**2 · Coupled two-particle system**
+
+Use the product basis
+
+$$
+\mathcal H=\mathcal H_L\otimes\mathcal H_R,
+\qquad
+\lvert\Psi_{nm}\rangle
+=\lvert\psi_{L,n}\rangle\otimes\lvert\psi_{R,m}\rangle.
+$$
+
+The interaction \(V_{\mathrm{int}}=C/|x_R-x_L|\) becomes a matrix:
+
+$$
+(\hat V_{\mathrm{int}}^{(N)})_{nm,kl}
+=\langle\Psi_{nm}\lvert V_{\mathrm{int}}\rvert\Psi_{kl}\rangle.
+$$
+
+$$
+\hat H_N=\hat H_L\otimes\mathbb I
++\mathbb I\otimes\hat H_R+\hat V_{\mathrm{int}}^{(N)},
+\qquad
+\hat U_N(t)=e^{-i\hat H_Nt/\hbar}.
+$$
+:::
+:::
