@@ -32,7 +32,9 @@ const DEL_BOX = 1e-8          # offset between the two boxes that breaks the sym
 
 p =(;C=-1, m1=1.0, m2=1.0, L1=1.0, L2=1.0, del= DEL_BOX)
 
-E = -0.6
+E = -0.1
+
+
 
 
 porbit = find_periodic_orbits(E, p; nmax=23, nx=5, np=5, tmax=100_000.0,

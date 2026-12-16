@@ -30,11 +30,11 @@ dx_r = abs(step(x_r))
 
 
 # =================================================
-#                   Basis funktion
+#                   Basis function
 # =================================================
 
 n = 1:n_max
 
-# Columns are eigenstates and rows are grid points.
+# Columns are eigenstates and rows are grid points
 psiL = sqrt(2.0/L.l) .* sin.((pi/L.l) .* (x_l .+ L.l) .* transpose(n))
 psiR = sqrt(2.0/L.r) .* sin.((pi/L.r) .* x_r .* transpose(n))

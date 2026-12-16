@@ -35,14 +35,14 @@ const DEL_BOX = 1e-8          # offset between the two boxes that breaks the sym
 
 p =(;C=-1, m1=1.0, m2=1.0, L1=1.0, L2=1.0, del= DEL_BOX)
 
-E = -0.6
+E = -1.0
 
-sec = section_map(E, p; nx=3, np=10, tint=20_000, plims=nothing, vis=:dark, set_pmin=nothing, set_pmax=nothing, set_xmin=nothing, set_xmax=nothing, parallel=false, show_progress=true)
+sec = section_map(E, p; nx=8, np=3, tint=1_000, plims=(-5.5,5.5), vis=:print, set_pmin=nothing, set_pmax=nothing, set_xmin=nothing, set_xmax=nothing, parallel=false, show_progress=true)
 
 display(sec.sec.f)
 
 
-traj_seeds1     = [[0.09, -1.45], [0.285,0.56],[0.36,0.6], [0.432,0.65],[0.9995,0.6725], [0.318, 0.53]] # sample_grid(E, p; nx=2, np=3)
+traj_seeds1= [[0.09, -1.45], [0.285,0.56],[0.36,0.6], [0.432,0.65],[0.9995,0.6725], [0.318, 0.53]] # sample_grid(E, p; nx=2, np=3)
 traj_obs1  = observe_trajectory(E, p, traj_seeds1; tint_traj=1000, tint_bg=2000,
                             bg_seeds=nothing, parallel=false, show_progress=true,
                             background=true, bg_nx=5, bg_np=8, size=(1300, 900), viz=:dark)

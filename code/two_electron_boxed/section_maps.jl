@@ -16,18 +16,26 @@ for `tint`, and returns:
 Seed trajectories are integrated in parallel when Julia is running with
 multiple threads; plotting is always performed serially.
 """
-function section_map(E, p; nx=5, np=5, tint=1_000, plims=nothing, vis=:dark, set_pmin=nothing, set_pmax=nothing, set_xmin=nothing, set_xmax=nothing, parallel=true, show_progress=true, fig_size=(1300, 900))
+function section_map(E, p; nx=5, np=5, tint=1_000, plims=nothing, vis=:dark, set_pmin=nothing, set_pmax=nothing, set_xmin=nothing, set_xmax=nothing, parallel=false, show_progress=true, fig_size=(1300, 900))
     set_style!(vis)
     seeds     = sample_grid(E, p; nx, np, set_pmin=set_pmin, set_pmax=set_pmax, set_xmin=set_xmin, set_xmax=set_xmax)
+    po = find_periodic_orbits(E, p; nmax=1, nx=2, np=2, tmax=200.0,
+                              dup_tol=1e-7, verbose=false, show_progress=true)
+    if length(po.sec_y) > 0
+        seed_po = [po.sec_y[1][1], po.sec_py[1][1]]     
+        println(length(seeds), seed_po)
+        push!(seeds, seed_po) 
+        println(length(seeds))           
+    end       
     sec_bound = boundary(E; p, n=500)
 
     f    = Figure(size=fig_size)
     ax   = Axis(f[1:2, 1:2], xlabel=L"x_2\,[L]", ylabel=L"p_2",
                 title="Surface of section, E = $(round(E; sigdigits=4))")
-    axen = Axis(f[1, 3], xlabel=L"t", ylabel=L"|E(t)-E|\,/\,|E|",
-                yscale=log10, title="Energy drift")
+    # axen = Axis(f[1, 3], xlabel=L"t", ylabel=L"|E(t)-E|\,/\,|E|",
+    #             yscale=log10, title="Energy drift")
     Escale = E == 0 ? abs(p.C / p.L1) : abs(E)
-    scatter!(ax, sec_bound, color=INK, markersize=3)
+    scatter!(ax, sec_bound, color=:black, markersize=5)
 
     # ── integrate independently per seed; keep plotting serial ──
     results = Vector{Union{Nothing,NamedTuple}}(nothing, length(seeds))
@@ -67,7 +75,7 @@ function section_map(E, p; nx=5, np=5, tint=1_000, plims=nothing, vis=:dark, set
         sec = Point2f.(first.(pts, 2))
         push!(sec_map, sec)
         scatter!(ax, sec, color=pick_color(length(kept)), markersize=4)
-        lines!(axen, ts, err, color=pick_color(length(kept)))
+        # lines!(axen, ts, err, color=pick_color(length(kept)))
     end
 
     naborted > 0 && @info "E = $E: $naborted of $(length(seeds)) seeds aborted by the solver"
@@ -77,7 +85,7 @@ function section_map(E, p; nx=5, np=5, tint=1_000, plims=nothing, vis=:dark, set
     fseed    = Figure(size=fig_size)
     ax_seeds = Axis(fseed[1, 1], xlabel=L"x_2\,[L]", ylabel=L"p_2",
                     title="Seeds, E = $(round(E; sigdigits=4))")
-    scatter!(ax_seeds, sec_bound, color=INK, markersize=3)
+    scatter!(ax_seeds, sec_bound, color=:black, markersize=3)
     scatter!(ax_seeds, Point2f.(kept), color=[pick_color(i) for i in eachindex(kept)],
              markersize=10)
 
@@ -103,19 +111,19 @@ function section_map(E, p; nx=5, np=5, tint=1_000, plims=nothing, vis=:dark, set
         ylims!(ax, plims...)
     end
     # ── legend ──
-    comp_elems  = [MarkerElement(color=INK, marker=:circle, markersize=6)]
-    seed_elems  = [MarkerElement(color=pick_color(i), marker=:circle, markersize=8)
-                   for i in eachindex(kept)]
-    seed_labels = [@sprintf("(%.3g, %.3g)", s[1], s[2]) for s in kept]
-    Legend(f[2, 3], [comp_elems, seed_elems], [["section boundary"], seed_labels],
-           ["Component", "Seeds (x₂, p₂)"];
-           framevisible=false, tellheight=false,
-           halign=:left, valign=:top, titlehalign=:left, titlesize=12,
-           gridshalign=:left, labelsize=11, rowgap=1, groupgap=8,
-           nbanks = length(kept) > 12 ? 2 : 1)
-    colsize!(f.layout, 3, Auto(0.45))
+    # comp_elems  = [MarkerElement(color=INK, marker=:circle, markersize=6)]
+    # seed_elems  = [MarkerElement(color=pick_color(i), marker=:circle, markersize=8)
+    #                for i in eachindex(kept)]
+    # seed_labels = [@sprintf("(%.3g, %.3g)", s[1], s[2]) for s in kept]
+    # Legend(f[2, 3], [comp_elems, seed_elems], [["section boundary"], seed_labels],
+    #        ["Component", "Seeds (x₂, p₂)"];
+    #        framevisible=false, tellheight=false,
+    #        halign=:left, valign=:top, titlehalign=:left, titlesize=12,
+    #        gridshalign=:left, labelsize=11, rowgap=1, groupgap=8,
+    #        nbanks = length(kept) > 12 ? 2 : 1)
+    # colsize!(f.layout, 3, Auto(0.45))
 
-    return (; E, seed=(; f=fseed, ax=ax_seeds), sec=(; f, ax, axen),
+    return (; E, seed=(; f=fseed, ax=ax_seeds), sec=(; f, ax),
               seeds=kept, sec_map)
 end
 

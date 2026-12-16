@@ -127,10 +127,12 @@ end
 
 
 
-
+"""
+    return sol.u
+"""
 function get_traj(u0, t;p=(1.0,1.0,1.0), abstol=INT_TOL, reltol=INT_TOL)
     prob = ODEProblem(HenonHeiles.equations!, u0, (0.0, t), p)
-    sol  = solve(prob, Vern9(); abstol=abstol, reltol=reltol)
+    sol  = solve(prob, Vern9(); abstol=abstol, reltol=reltol, dt=0.01)
     return sol.u
 end
 
