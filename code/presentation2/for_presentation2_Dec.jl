@@ -102,14 +102,47 @@ crange = extrema(LEVELS)
 
 contour!(ax_res, RGRID, RGRID, EPOT; levels = LEVELS[1:1],   labels = false,
              colormap = CMAP_SEQ, colorrange = crange)
-contour!(ax_res, RGRID, RGRID, EPOT; levels = LEVELS[2:end], labels = true,
+contour!(ax_res, RGRID, RGRID, EPOT; levels = LEVELS[2:end], labels = false,
              colormap = CMAP_SEQ, colorrange = crange)
-
 # lines!(ax_res, getindex.(traj_5,1), getindex.(traj_5,2), color=pick_color(3))
-lines!(ax_res, getindex.(traj_8,1), getindex.(traj_8,2), color=pick_color(3))
+lines!(ax_res, getindex.(traj_ch,1)[idxs], getindex.(traj_ch,2)[idxs], color=pick_color(3))
 xlims!(-d/2,d/2)
 ylims!(-d/2,d/2)
 display(f_res)
 
 
 # explaining surface of section
+
+idx = 5000
+t=400
+u_suf = traj_ch[idx]
+sol_suf = get_traj_and_map(u_suf, 9; p=p_H, dt=0.01)
+
+traj_suf = sol_suf.phi
+t_max = sol_suf.sec_t[2]
+
+set_style!(:print)
+f_suf = Figure(size=set_fig_size(1.0))
+
+ax_suf = Axis(f_suf[1,1], xlabel=L"x", ylabel="y")
+crange = extrema(LEVELS)
+
+contour!(ax_suf, RGRID, RGRID, EPOT; levels = LEVELS[1:1],   labels = false,
+             colormap = CMAP_SEQ, colorrange = crange)
+contour!(ax_suf, RGRID, RGRID, EPOT; levels = LEVELS[2:end], labels = false,
+             colormap = CMAP_SEQ, colorrange = crange)
+vlines!(ax_suf, [0]; color=:black, linestyle=:dash)
+
+lines!(ax_suf, getindex.(traj_suf, 1), getindex.(traj_suf, 2); color=pick_color(3))
+scatter!(ax_suf, [u_suf[1]], [u_suf[2]];
+         color=:green, marker=:cross, markersize=14)
+scatter!(ax_suf, zeros(2), sol_suf.sec_y[1:2];
+         color=pick_color(1), markersize=8)
+d_sec = 1.6
+xlims!(-d_sec/2,d_sec/2)
+ylims!(-d_sec/2,d_sec/2)
+display(f_suf)
+
+
+
+# phase space section
