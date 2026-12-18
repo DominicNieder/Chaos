@@ -65,8 +65,8 @@ const SETTINGS = {
 const ESCAPE_ENERGY = 1 / 6;
 // ---- Where the data is: paths relative to data/henon-heiles/presentation/ -------------
 const DATA = {
-  backgroundDir: "poincare-scan/scan4/background/",   // index.json + 0000.bin, 0001.bin, …
-  orbitsFile: "poincare-scan/scan4/scan.json",         // periodic orbits (null: none)
+  backgroundDir: "poincare-scan/scan5/background/",   // index.json + 0000.bin, 0001.bin, …
+  orbitsFile: "poincare-scan/scan5/scan.json",         // periodic orbits (null: none)
 };
 const dataBase = new URL("../../data/henon-heiles/presentation/", import.meta.url);
 const backgroundRoot = new URL(DATA.backgroundDir.replace(/\/?$/, "/"), dataBase);

@@ -138,11 +138,185 @@ scatter!(ax_suf, [u_suf[1]], [u_suf[2]];
          color=:green, marker=:cross, markersize=14)
 scatter!(ax_suf, zeros(2), sol_suf.sec_y[1:2];
          color=pick_color(1), markersize=8)
-d_sec = 1.6
+d_sec = 1.9
 xlims!(-d_sec/2,d_sec/2)
-ylims!(-d_sec/2,d_sec/2)
+ylims!(-d_sec/2 +0.2,d_sec/2+0.2)
 display(f_suf)
 
 
 
 # phase space section
+
+set_style!(:print)
+
+fig_phsp = Figure(size=set_fig_size(2.0))
+
+ax_phsp = Axis3(fig_phsp[1, 1], perspectiveness=0.4)
+hidedecorations!(ax_phsp)
+hidespines!(ax_phsp)
+ax_phsp.xypanelvisible = false
+ax_phsp.xzpanelvisible = false
+ax_phsp.yzpanelvisible = false
+l=35
+y_section = range(-0.45, 0.72, length=l)
+py_section = range(-0.53, 0.52, length=l)
+Y = repeat(collect(y_section), 1, length(py_section))
+PY = repeat(reshape(collect(py_section), 1, :), length(y_section), 1)
+X = zeros(size(Y))
+surface!(ax_phsp, X, Y, PY; color=(:grey, 0.3), transparency=true)
+# wireframe!(ax_phsp, X, Y, PY; color=(:grey, 0.7), linewidth=0.7)
+
+traj_x = getindex.(traj_suf, 1)
+traj_y = getindex.(traj_suf, 2)
+traj_py = getindex.(traj_suf, 4)
+x_negative = ifelse.(traj_x .< 0, traj_x, NaN)
+y_negative = ifelse.(traj_x .< 0, traj_y, NaN)
+py_negative = ifelse.(traj_x .< 0, traj_py, NaN)
+x_positive = ifelse.(traj_x .>= 0, traj_x, NaN)
+y_positive = ifelse.(traj_x .>= 0, traj_y, NaN)
+py_positive = ifelse.(traj_x .>= 0, traj_py, NaN)
+lines!(ax_phsp, x_negative, y_negative, py_negative;
+       color=pick_color(3), linestyle=:solid)
+lines!(ax_phsp, x_positive, y_positive, py_positive;
+       color=pick_color(3), linestyle=:dot)
+
+scatter!(ax_phsp, [u_suf[1]], [u_suf[2]], [u_suf[4]];
+         color=:green, marker=:cross, markersize=14)
+
+scatter!(ax_phsp, zeros(length(sol_suf.sec_y)), sol_suf.sec_y, sol_suf.sec_py;
+         color=pick_color(1), markersize=8)
+
+section_start = Point3f(0, sol_suf.sec_y[1], sol_suf.sec_py[1])
+section_direction = Vec3f(0, sol_suf.sec_y[2] - sol_suf.sec_y[1],
+                           sol_suf.sec_py[2] - sol_suf.sec_py[1])
+arrows!(ax_phsp, [section_start], [section_direction];
+        color=:black, markerscale=0.2)
+
+display(fig_phsp)
+
+
+# Enter seeds as [y, p_y] coordinates read from the matching panel.
+scan5_targets = [0.06, 0.11350, 0.14119, 0.16138]
+
+scan5_seed_choices = Dict{Float64,Vector{Vector{Float64}}}(
+    0.06    => [[-0.25, 0.0], [0.22, 0.0],
+                [0.0, 0.15], [0.0, -0.15],
+                [0.175, 0.263], [-0.0846, 0.0], [0.175, -0.263]],
+    0.11350 => [[-0.35, 0.0], [0.29, 0.0],
+                [0.0, 0.24], [0.0, -0.24],
+                [0.278, 0.296], [-0.15, 0.0], [0.278, -0.296]],
+    0.14119 => [[-0.4, 0.0], [0.33, 0.0],
+                [0.0, 0.284], [0.0, -0.284],
+                [0.332, 0.304], [-0.2105, 0.0], [0.332, -0.304]],
+    0.16138 => [[-0.425, 0.0], [0.33, 0.0],
+                [0.0, 0.33], [0.0, -0.33],
+                [0.368, 0.304], [-0.15, 0.0], [0.368, -0.304]],
+)
+
+# pick_color index for the i-th seed (same order at every energy)
+scan5_seed_colors = [1, 1, 2, 2, 3, 3, 3]
+
+
+function analyse_scan5_seeds(seed_choices=scan5_seed_choices;
+                             colors=scan5_seed_colors, order=1)
+    scan_root = joinpath(@__DIR__, "../../data/henon-heiles/presentation/poincare-scan/scan5")
+    index = JSON3.read(read(joinpath(scan_root, "background", "index.json"), String))
+    results = orbit_table()
+    color_col = Int[]
+
+    for target in scan5_targets
+        seeds = get(seed_choices, target, Vector{Vector{Float64}}())
+        isempty(seeds) && continue
+        length(colors) == length(seeds) ||
+            throw(ArgumentError("E=$target: $(length(seeds)) seeds but $(length(colors)) colours"))
+        j = argmin(abs.(index.E .- target))
+        energy = index.E[j]
+        prm = SectionParams(energy, p_H, :both; nfast=order)
+        for (seed, c) in zip(seeds, colors)
+            length(seed) == 2 ||
+                throw(ArgumentError("seed for E=$target must be [y, p_y], got $seed"))
+            result = analyse_seed(seed, order, prm; str="manual")
+            println("seed=$seed, target E=$target, stored E=$energy -> $result")
+            result === nothing && continue          # no orbit found: skip, keep colours aligned
+            push!(results, result)
+            push!(color_col, c)
+        end
+    end
+    results.color = color_col
+    return results
+end
+
+
+# Poincaré sections from the precomputed scan5 background data,
+# periodic orbits from `periodic_orbits` (e.g. po_s): colour = its `color` index, marker = stability
+function plot_scan5_sections(periodic_orbits; Etol=1e-7)
+    scan_root = joinpath(@__DIR__, "../../data/henon-heiles/presentation/poincare-scan/scan5")
+    background_dir = joinpath(scan_root, "background")
+    index = JSON3.read(read(joinpath(background_dir, "index.json"), String))
+
+    function read_chunk(path)
+        open(path, "r") do io
+            ntraj = Int(ltoh(read(io, UInt32)))
+            headers = Vector{Tuple{Int,Int}}(undef, ntraj)
+            for i in 1:ntraj
+                npoints = Int(ltoh(read(io, UInt32)))
+                pair_index = Int(ltoh(read(io, UInt32)))
+                headers[i] = (npoints, pair_index)
+            end
+            total_points = sum(first, headers)
+            ys = Vector{Float64}(undef, total_points)
+            pys = similar(ys)
+            ylo, yhi = Float64(index.box.ylo), Float64(index.box.yhi)
+            pylo, pyhi = Float64(index.box.plo), Float64(index.box.phi)
+            qmax = Float64(index.qmax)
+            k = 1
+            for (npoints, _) in headers, _ in 1:npoints
+                yq = Float64(ltoh(read(io, UInt16)))
+                pyq = Float64(ltoh(read(io, UInt16)))
+                ys[k] = ylo + (yq / qmax) * (yhi - ylo)
+                pys[k] = pylo + (pyq / qmax) * (pyhi - pylo)
+                k += 1
+            end
+            return ys, pys
+        end
+    end
+
+    # elliptic ⇔ |tr(M) - 2| < 2 for the 4×4 flow monodromy (two trivial unit multipliers)
+    is_stable(o) = o.check && abs(tr(o.M) - 2) < 2
+    has_color = hasproperty(periodic_orbits, :color)
+
+    fig = Figure(size=(1000, 800))
+    for (i, target) in enumerate(scan5_targets)
+        j = argmin(abs.(index.E .- target))
+        energy = index.E[j]
+        boundary = HenonHeiles.section_boundary(
+            HenonHeiles.section_boundary_ranges(energy, p_H, 100)...)
+        ys, pys = read_chunk(joinpath(background_dir, index.files[j]))
+
+        rows   = periodic_orbits[abs.(periodic_orbits.E .- energy) .< Etol, :]
+        pts    = Point2f[Point2f(o.v[1], o.v[2]) for o in eachrow(rows)]
+        stable = Bool[is_stable(o) for o in eachrow(rows)]
+        cols   = has_color ? pick_color.(rows.color) : fill(pick_color(1), nrow(rows))
+
+        ax = Axis(fig[(i - 1) ÷ 2 + 1, mod1(i, 2)];
+                  xlabel=L"y", ylabel=L"p_y",
+                  title="section at E=$(round(energy; digits=5))")
+        scatter!(ax, ys, pys; color=(:grey, 0.25), markersize=1.5)
+        lines!(ax, boundary; color=:black, linewidth=1)
+        any(stable)  && scatter!(ax, pts[stable];   color=cols[stable],   marker=:circle, markersize=9)
+        any(.!stable) && scatter!(ax, pts[.!stable]; color=cols[.!stable], marker=:xcross, markersize=10)
+    end
+    display(fig)
+    return fig
+end
+
+
+scan5_seed_results = analyse_scan5_seeds()
+po_s = append_monodrome(scan5_seed_results)
+scan5_figure = plot_scan5_sections(po_s)
+
+
+# lyapunov & config to lyapunov
+
+conf = show_orbits_In_Config(po_s)
+
